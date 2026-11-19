@@ -1,10 +1,10 @@
 {
   "name": "embedded-map",
   "private": true,
-  "version": "0.5.1",
+  "version": "0.5.2",
   "type": "module",
   "engines": {
-    "node": "^24.0.0",
+    "node": "^24.0.0 || ^26.0.0",
     "npm": ">=11.0.0"
   },
   "scripts": {

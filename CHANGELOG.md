@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.5.2] 2026-11-19
+
+### Changed
+
+* `package.json` `engines` allow Node 26 as well as Node 24, so e2e CI can run on the Playwright image (Node 26)
+
+### Fixed
+
+* Map popups rendering with a transparent background in production builds
+  [#66](https://gitlab.data.bas.ac.uk/MAGIC/embedded-maps/-/issues/66)
+
 ## [0.5.1] 2026-11-13
 
 ### Fixed

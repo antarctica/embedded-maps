@@ -1,5 +1,3 @@
-import '@arcgis/core/assets/esri/themes/light/main.css?inline';
-
 import { useEffect } from 'react';
 
 import GeometryToolsLoader from '@/lib/arcgis/components/GeometryToolsLoader';

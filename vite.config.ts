@@ -20,6 +20,11 @@ export default ({ mode }: { mode: string }) => {
       restoreMocks: true,
     },
     base: env.VITE_BASE_PATH,
+    build: {
+      // The ArcGIS Maps SDK 5.1 supported browsers. Update alongside @arcgis/core.
+      // https://developers.arcgis.com/javascript/latest/system-requirements/
+      target: ['chrome146', 'edge146', 'firefox140', 'safari18', 'ios18'],
+    },
     server: {
       host: true, // needed for docker
       port: 5173,

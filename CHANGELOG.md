@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Fixed
+
+* Default theme sets `data-theme="bsk2"` instead of `bsk-2`, which matched neither documented theme value
+
 ## [0.5.2] 2026-11-19
 
 ### Changed

@@ -65,6 +65,22 @@ describe('LabelledGraticuleLayer', () => {
     expect((layer.renderer as SimpleRenderer).symbol?.color?.toHex()).toBe('#808080');
   });
 
+  test('reports changes to its bounds to watchers', () => {
+    const layer = new LabelledGraticuleLayer({
+      graticuleBounds: { minLatitude: -80, maxLatitude: -60 },
+    });
+    const seen: number[] = [];
+    reactiveUtils.watch(
+      () => layer.graticuleBounds,
+      (bounds) => seen.push(bounds.minLatitude),
+      { sync: true },
+    );
+
+    layer.graticuleBounds = { minLatitude: -70, maxLatitude: -60 };
+
+    expect(seen).toEqual([-70]);
+  });
+
   test('draws on a map', async () => {
     const { map } = await renderBlankMap();
     const layer = new LabelledGraticuleLayer({ title: 'graticule-layer' });

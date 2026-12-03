@@ -15,7 +15,7 @@ async function lines(bounds: { minLatitude: number; maxLatitude: number }): Prom
 }
 
 function labelColour(layer: LabelledGraticuleLayer): string | undefined {
-  return layer.labelingInfo?.[0]?.symbol?.color?.toHex();
+  return layer.labelingInfo?.[0]?.symbol.color?.toHex();
 }
 
 describe('LabelledGraticuleLayer', () => {
@@ -46,7 +46,7 @@ describe('LabelledGraticuleLayer', () => {
       graticuleBounds: { minLatitude: -10, maxLatitude: 10 },
     });
     const { features } = await layer.queryFeatures();
-    const labels = new Set(features.map((feature) => String(feature.attributes.label)));
+    const labels = new Set(features.map((feature) => String(feature.getAttribute('label'))));
 
     expect(labels).toContain('10°S');
     expect(labels).toContain('10°N');

@@ -228,7 +228,7 @@ function generateLatitudeLines(
           }),
           attributes: {
             ObjectID: objectId++,
-            label: `${Math.abs(lat)}°${lat >= 0 ? 'N' : 'S'}`,
+            label: `${String(Math.abs(lat))}°${lat >= 0 ? 'N' : 'S'}`,
             latInterval,
             lonInterval,
           },
@@ -273,7 +273,7 @@ function generateLongitudeLines(
         }),
         attributes: {
           ObjectID: objectId++,
-          label: `${Math.abs(lon)}°${lon >= 0 ? 'E' : 'W'}`,
+          label: `${String(Math.abs(lon))}°${lon >= 0 ? 'E' : 'W'}`,
           latInterval,
           lonInterval,
         },
@@ -397,9 +397,9 @@ export class LabelledGraticuleLayer extends FeatureLayer {
         mode: 'scale',
         filters: graticuleSettings.scaleIntervals.map(
           ({ latInterval, lonInterval, maxScale, minScale }) => {
-            const definitionExpression = `latInterval = ${latInterval} AND lonInterval = ${lonInterval}`;
+            const definitionExpression = `latInterval = ${String(latInterval)} AND lonInterval = ${String(lonInterval)}`;
             return {
-              title: `Scale ${latInterval}°${lonInterval}°`,
+              title: `Scale ${String(latInterval)}°${String(lonInterval)}°`,
               minScale,
               maxScale,
               where: definitionExpression,

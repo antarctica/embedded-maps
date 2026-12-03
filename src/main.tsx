@@ -3,7 +3,7 @@ import './styles/index.css';
 import '@fontsource-variable/work-sans/index.css';
 
 import { createRouter, RouterProvider } from '@tanstack/react-router';
-import { StrictMode } from 'react';
+import * as React from 'react';
 import ReactDOM from 'react-dom/client';
 
 import { setupTailwindVariants } from '@/lib/helpers/tailwind-utils';
@@ -28,8 +28,8 @@ if (!rootElement.innerHTML) {
   setupTailwindVariants();
   const root = ReactDOM.createRoot(rootElement);
   root.render(
-    <StrictMode>
+    <React.StrictMode>
       <RouterProvider router={router} />
-    </StrictMode>,
+    </React.StrictMode>,
   );
 }

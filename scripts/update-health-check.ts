@@ -23,10 +23,9 @@ function updateHealth(): void {
   }
 
   const packageContents = readFileSync(PACKAGE_FILE, 'utf-8');
-  const packageData = JSON.parse(packageContents);
+  const { version } = JSON.parse(packageContents) as { version: string };
 
-  payload.version = packageData.version;
-  writeFileSync(HEALTH_FILE, JSON.stringify(payload, null, 2));
+  writeFileSync(HEALTH_FILE, JSON.stringify({ ...payload, version }, null, 2));
 }
 
 updateHealth();

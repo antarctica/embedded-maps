@@ -42,7 +42,7 @@ function extractThemeVariables(cssContent: string): ExtractedTheme {
     let propMatch;
 
     while ((propMatch = customPropertyRegex.exec(themeContent)) !== null) {
-      const fullProperty = `--${propMatch[1]}`;
+      const fullProperty = `--${propMatch[1] ?? ''}`;
 
       // Skip any catch-all patterns (ending with *)
       if (fullProperty.endsWith('*')) {
@@ -116,7 +116,7 @@ function main() {
     console.log(`📁 Generated file: ${outputPath}`);
     console.log('\n📊 Extracted variables:');
     Object.entries(extracted).forEach(([key, values]) => {
-      console.log(`  ${key}: ${values.length} variables`);
+      console.log(`  ${key}: ${String(values.length)} variables`);
     });
   } catch (error) {
     console.error('❌ Error extracting theme variables:', error);

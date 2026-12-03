@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import * as React from 'react';
 import { Button as ButtonPrimitive, composeRenderProps } from 'react-aria-components';
 import { type VariantProps } from 'tailwind-variants';
 

@@ -11,14 +11,14 @@ const zoomButton = tv({
     wrapper:
       'pointer-events-auto flex flex-col items-center justify-center rounded-3xl shadow-sm theme-bsk1:rounded-none',
     button:
-      'border-bottom-none h-8 shadow-none first-of-type:rounded-t-3xl last-of-type:rounded-b-3xl md:h-10 theme-bsk1:rounded-t-none! theme-bsk1:rounded-b-none! theme-bsk1:first-of-type:border-b-0 theme-bsk1:last-of-type:border-t-0',
+      'h-8 shadow-none first-of-type:rounded-t-3xl last-of-type:rounded-b-3xl md:h-10 theme-bsk1:rounded-t-none! theme-bsk1:rounded-b-none! theme-bsk1:first-of-type:border-b-0 theme-bsk1:last-of-type:border-t-0',
   },
 });
 
 function ZoomControl() {
   const mapView = useCurrentMapView();
-  const canZoomIn = useWatchState(() => mapView?.canZoomIn, [mapView]) ?? false;
-  const canZoomOut = useWatchState(() => mapView?.canZoomOut, [mapView]) ?? false;
+  const canZoomIn = useWatchState(() => mapView.canZoomIn, [mapView]);
+  const canZoomOut = useWatchState(() => mapView.canZoomOut, [mapView]);
 
   const { wrapper, button } = zoomButton();
 
@@ -29,7 +29,9 @@ function ZoomControl() {
         icon={<SvgIcon name="icon-add" />}
         aria-label="Zoom In"
         isDisabled={!canZoomIn}
-        onPress={() => mapView?.zoomIn()}
+        onPress={() => {
+          void mapView.zoomIn();
+        }}
         variant="mapButton"
         size="md"
         contained
@@ -40,7 +42,9 @@ function ZoomControl() {
         icon={<SvgIcon name="icon-subtract" />}
         aria-label="Zoom Out"
         isDisabled={!canZoomOut}
-        onPress={() => mapView?.zoomOut()}
+        onPress={() => {
+          void mapView.zoomOut();
+        }}
         variant="mapButton"
         size="md"
         contained

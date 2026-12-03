@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import * as React from 'react';
 
 import GeometryToolsLoader from '@/lib/arcgis/components/GeometryToolsLoader';
 import { ArcPopupProvider } from '@/lib/arcgis/contexts/ArcPopupContext';
@@ -36,7 +36,7 @@ export function App() {
     showGraticule,
   } = useMapParams();
 
-  useEffect(() => {
+  React.useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 

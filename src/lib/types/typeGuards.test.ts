@@ -16,9 +16,7 @@ describe('isDefined', () => {
   });
 
   it('narrows nullable types', () => {
-    const value: string | null = 'test';
-    if (isDefined(value)) {
-      expect(value.length).toBe(4);
-    }
+    const value = 'test' as string | null;
+    expect(isDefined(value) ? value.length : null).toBe(4);
   });
 });

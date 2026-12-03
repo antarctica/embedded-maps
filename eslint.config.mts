@@ -22,6 +22,7 @@ const eslintConfig = [
       'playwright-report/**',
       'e2e/output/**',
       'e2e/results/**',
+      'tmp/**',
     ],
   },
 

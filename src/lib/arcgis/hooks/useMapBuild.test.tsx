@@ -1,7 +1,7 @@
 import EsriMap from '@arcgis/core/Map';
-import { renderHook, waitFor } from '@testing-library/react';
 import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { renderHook } from 'vitest-browser-react';
 
 import type { MapCommand, ViewCommand } from '../typings/commandtypes';
 import { useMapBuild } from './useMapBuild';
@@ -16,12 +16,11 @@ describe('useMapBuild', () => {
     const command: MapCommand = { executeOnMap: vi.fn(async () => undefined) };
     const commands = [command];
 
-    const { result } = renderHook(() => useMapBuild(commands, createMap), {
+    const { result } = await renderHook(() => useMapBuild(commands, createMap), {
       wrapper: StrictWrapper,
     });
 
-    expect(result.current.isMapLoading).toBe(true);
-    await waitFor(() => expect(result.current.isMapLoading).toBe(false));
+    await expect.poll(() => result.current.isMapLoading).toBe(false);
 
     expect(createMap).toHaveBeenCalledTimes(1);
     expect(command.executeOnMap).toHaveBeenCalledTimes(1);
@@ -41,18 +40,18 @@ describe('useMapBuild', () => {
       { executeOnMap: async () => viewCommand },
     ];
 
-    const { result } = renderHook(() => useMapBuild(commands, () => new EsriMap()));
+    const { result } = await renderHook(() => useMapBuild(commands, () => new EsriMap()));
 
-    await waitFor(() => expect(result.current.isMapLoading).toBe(false));
+    await expect.poll(() => result.current.isMapLoading).toBe(false);
 
     expect(result.current.postInitCommands).toEqual([viewCommand, viewCommand]);
     expect(result.current.error).toBe(failure);
   });
 
-  it('waits while commands are undefined', () => {
+  it('waits while commands are undefined', async () => {
     const createMap = vi.fn(() => new EsriMap());
 
-    const { result } = renderHook(() => useMapBuild(undefined, createMap));
+    const { result } = await renderHook(() => useMapBuild(undefined, createMap));
 
     expect(result.current.isMapLoading).toBe(true);
     expect(result.current.map).toBeNull();

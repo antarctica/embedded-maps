@@ -2,22 +2,35 @@
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react-swc';
+import { playwright } from '@vitest/browser-playwright';
+import { msw } from 'msw/vite';
 import { defineConfig, loadEnv } from 'vite';
 
 // https://vitejs.dev/config/
 export default ({ mode }: { mode: string }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return defineConfig({
-    plugins: [react({ tsDecorators: true }), tanstackRouter(), tailwindcss()],
+    plugins: [react({ tsDecorators: true }), tanstackRouter(), tailwindcss(), msw()],
     resolve: {
       tsconfigPaths: true,
     },
     test: {
-      globals: true,
-      setupFiles: './src/test/setup.tsx',
-      environment: 'jsdom',
-      dir: './src',
-      restoreMocks: true,
+      projects: [
+        {
+          extends: true,
+          test: {
+            name: 'browser',
+            include: ['src/**/*.test.{ts,tsx}'],
+            setupFiles: ['./src/test/setup.ts'],
+            browser: {
+              enabled: true,
+              headless: true,
+              provider: playwright(),
+              instances: [{ browser: 'chromium' }],
+            },
+          },
+        },
+      ],
     },
     base: env.VITE_BASE_PATH,
     build: {

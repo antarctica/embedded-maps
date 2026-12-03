@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Fixed
 
 * Default theme sets `data-theme="bsk2"` instead of `bsk-2`, which matched neither documented theme value
+* OpenAPI schema lists every query parameter the service accepts: adds `points`, `layers`, `theme`, `ctrl-graticule`
+  and `asset-type`, renames `show-asset-popup` to `asset-force-popup`, and documents arrays, defaults and precedence
 
 ## [0.5.2] 2026-11-19
 

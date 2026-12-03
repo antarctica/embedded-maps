@@ -21,9 +21,9 @@ export default ({ mode }: { mode: string }) => {
     },
     base: env.VITE_BASE_PATH,
     build: {
-      // The ArcGIS Maps SDK 5.1 supported browsers. Update alongside @arcgis/core.
+      // The ArcGIS Maps SDK 5.2 supported browsers. Update alongside @arcgis/core.
       // https://developers.arcgis.com/javascript/latest/system-requirements/
-      target: ['chrome146', 'edge146', 'firefox140', 'safari18', 'ios18'],
+      target: ['chrome154', 'edge154', 'firefox153', 'safari26', 'ios26'],
     },
     server: {
       host: true, // needed for docker

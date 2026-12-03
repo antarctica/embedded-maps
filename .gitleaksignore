@@ -1,0 +1,4 @@
+# ArcGIS OAuth appId (a public client ID, not a secret) in commits from January 2025.
+# It is no longer in the code.
+dc69f59d837f52bac62e1c413717413ca0e56cdb:src/routes/__root.tsx:generic-api-key:29
+76c2c16e127295c4a72bd1468e3496bbaeef0592:src/routes/__root.tsx:generic-api-key:19

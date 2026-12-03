@@ -1,12 +1,12 @@
 import Graphic from '@arcgis/core/Graphic';
-import EsriMap from '@arcgis/core/Map';
+import type EsriMap from '@arcgis/core/Map';
 import SimpleFillSymbol from '@arcgis/core/symbols/SimpleFillSymbol';
 import type MapView from '@arcgis/core/views/MapView';
 
 import { ScaleAwarePolygonLayer } from '@/lib/arcgis/customlayers/ScaleAwarePolygonLayer/ScaleAwarePolygonLayer';
-import { MapCommand } from '@/lib/arcgis/typings/commandtypes';
+import type { MapCommand } from '@/lib/arcgis/typings/commandtypes';
 import { getBasemapConfigForMapProjection, getMapProjectionFromBbox } from '@/lib/config/basemap';
-import { BBox } from '@/lib/config/schema';
+import type { BBox } from '@/lib/config/schema';
 
 import { calculateEnvelopeBbox, createGeometryFromBBox } from '../utils/bboxUtils';
 import { applyBasemapConstraints } from '../utils/mapViewUtils';
@@ -16,10 +16,13 @@ export class AddBboxCommand implements MapCommand {
     title: 'bbox-graphics-layer',
   });
 
-  constructor(
-    private bbox: BBox[],
-    private showRegion?: boolean,
-  ) {}
+  private bbox: BBox[];
+  private showRegion?: boolean;
+
+  constructor(bbox: BBox[], showRegion?: boolean) {
+    this.bbox = bbox;
+    this.showRegion = showRegion;
+  }
 
   async executeOnMap(map: EsriMap) {
     const envelopeBbox = calculateEnvelopeBbox(this.bbox);

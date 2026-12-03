@@ -1,15 +1,20 @@
 import Point from '@arcgis/core/geometry/Point';
 import Graphic from '@arcgis/core/Graphic';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
-import EsriMap from '@arcgis/core/Map';
+import type EsriMap from '@arcgis/core/Map';
 
-import { MapCommand } from '@/lib/arcgis/typings/commandtypes';
+import type { MapCommand } from '@/lib/arcgis/typings/commandtypes';
 import { DEFAULT_POINT_SYMBOL } from '@/lib/config/layerStyles';
-import { isCoordinatePair, MapPoint } from '@/lib/config/schema';
+import type { MapPoint } from '@/lib/config/schema';
+import { isCoordinatePair } from '@/lib/config/schema';
 
 export class AddPointsLayerCommand implements MapCommand {
   private pointGraphicsLayer = new GraphicsLayer();
-  constructor(private points: MapPoint[]) {}
+  private points: MapPoint[];
+
+  constructor(points: MapPoint[]) {
+    this.points = points;
+  }
 
   createPointGraphic(point: MapPoint) {
     if (isCoordinatePair(point)) {

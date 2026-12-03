@@ -3,8 +3,8 @@ import EsriMap from '@arcgis/core/Map';
 import type MapView from '@arcgis/core/views/MapView';
 
 import { useMapBuild } from '@/lib/arcgis/hooks';
-import { MapViewExecuter } from '@/lib/arcgis/typings/commandtypes';
-import { BBox, MapPoint } from '@/lib/config/schema';
+import type { MapViewExecuter } from '@/lib/arcgis/typings/commandtypes';
+import type { BBox, MapPoint } from '@/lib/config/schema';
 import { useCallbackRef } from '@/lib/hooks/useCallbackRef';
 
 import { useMapCommands } from './useMapCommands';

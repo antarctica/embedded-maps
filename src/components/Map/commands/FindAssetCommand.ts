@@ -1,12 +1,12 @@
-import Point from '@arcgis/core/geometry/Point';
+import type Point from '@arcgis/core/geometry/Point';
 import SpatialReference from '@arcgis/core/geometry/SpatialReference';
 import type Graphic from '@arcgis/core/Graphic';
 import FeatureLayer from '@arcgis/core/layers/FeatureLayer';
-import EsriMap from '@arcgis/core/Map';
+import type EsriMap from '@arcgis/core/Map';
 import type MapView from '@arcgis/core/views/MapView';
 import type * as React from 'react';
 
-import { MapCommand } from '@/lib/arcgis/typings/commandtypes';
+import type { MapCommand } from '@/lib/arcgis/typings/commandtypes';
 import { isEsriPoint } from '@/lib/arcgis/util/geometry';
 import {
   ASSETIDFIELDNAME,
@@ -15,7 +15,7 @@ import {
   ASSETTYPEFIELDNAME,
 } from '@/lib/config/assetLayer';
 import { getBasemapConfigForMapProjection, getMapProjectionFromBbox } from '@/lib/config/basemap';
-import { BBox } from '@/lib/config/schema';
+import type { BBox } from '@/lib/config/schema';
 import { isDefined } from '@/lib/types/typeGuards';
 
 import { applyBasemapConstraints } from '../utils/mapViewUtils';

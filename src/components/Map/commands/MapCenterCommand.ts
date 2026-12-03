@@ -1,7 +1,7 @@
-import EsriMap from '@arcgis/core/Map';
+import type EsriMap from '@arcgis/core/Map';
 import type MapView from '@arcgis/core/views/MapView';
 
-import { MapCommand } from '@/lib/arcgis/typings/commandtypes';
+import type { MapCommand } from '@/lib/arcgis/typings/commandtypes';
 import {
   getBasemapConfigForMapProjection,
   getMapProjectionFromPosition,
@@ -10,7 +10,11 @@ import {
 import { applyBasemapConstraints } from '../utils/mapViewUtils';
 
 export class MapCenterCommand implements MapCommand {
-  constructor(private center: [number, number]) {}
+  private center: [number, number];
+
+  constructor(center: [number, number]) {
+    this.center = center;
+  }
 
   async executeOnMap(map: EsriMap) {
     const mapProjection = getMapProjectionFromPosition(this.center);

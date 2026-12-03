@@ -1,21 +1,25 @@
 import Point from '@arcgis/core/geometry/Point';
 import Graphic from '@arcgis/core/Graphic';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
-import EsriMap from '@arcgis/core/Map';
+import type EsriMap from '@arcgis/core/Map';
 import FillSymbol3DLayer from '@arcgis/core/symbols/FillSymbol3DLayer.js';
 import MeshSymbol3D from '@arcgis/core/symbols/MeshSymbol3D.js';
 import SimpleLineSymbol from '@arcgis/core/symbols/SimpleLineSymbol';
 import SimpleMarkerSymbol from '@arcgis/core/symbols/SimpleMarkerSymbol';
 
 import { createMeshGeometryFromBBox } from '@/components/Map/utils/bboxUtils';
-import { MapCommand } from '@/lib/arcgis/typings/commandtypes';
-import { BBox } from '@/lib/config/schema';
+import type { MapCommand } from '@/lib/arcgis/typings/commandtypes';
+import type { BBox } from '@/lib/config/schema';
 
 // Below this threshold, we use a point to represent the bbox on the globe
 const AREA_THRESHOLD = 20; // Square degrees
 
 export class AddBboxVisualizationCommand implements MapCommand {
-  constructor(private bbox: BBox[]) {}
+  private bbox: BBox[];
+
+  constructor(bbox: BBox[]) {
+    this.bbox = bbox;
+  }
 
   private calculateArea(bbox: BBox): number {
     const [minX, minY, maxX, maxY] = bbox;

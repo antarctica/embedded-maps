@@ -1,6 +1,6 @@
 import Color from '@arcgis/core/Color';
 
-import { LabelledGraticuleLayerProperties } from './LabelledGraticuleLayerClass';
+import type { LabelledGraticuleLayerProperties } from './LabelledGraticuleLayerClass';
 
 export const GRATICULE_LIGHT_STYLE: LabelledGraticuleLayerProperties['graticuleStyle'] = {
   line: {

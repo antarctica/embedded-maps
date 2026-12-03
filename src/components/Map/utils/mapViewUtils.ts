@@ -1,7 +1,7 @@
 import TileLayer from '@arcgis/core/layers/TileLayer';
 import type MapView from '@arcgis/core/views/MapView';
 
-import { BasemapConfig } from '@/lib/config/basemap';
+import type { BasemapConfig } from '@/lib/config/basemap';
 
 export function applyBasemapConstraints(mapView: MapView, basemapConfig: BasemapConfig) {
   if (!mapView.map?.basemap) {

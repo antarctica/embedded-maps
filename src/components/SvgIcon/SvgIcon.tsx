@@ -1,7 +1,7 @@
 import React from 'react';
 import { tv } from 'tailwind-variants';
 
-import { IconName } from '@/lib/types/Icons.gen';
+import type { IconName } from '@/lib/types/Icons.gen';
 
 const icon = tv({
   base: 'select-none',

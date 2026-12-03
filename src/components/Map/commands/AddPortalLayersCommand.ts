@@ -1,8 +1,8 @@
 import Layer from '@arcgis/core/layers/Layer';
-import EsriMap from '@arcgis/core/Map';
+import type EsriMap from '@arcgis/core/Map';
 import PortalItem from '@arcgis/core/portal/PortalItem';
 
-import { MapCommand } from '@/lib/arcgis/typings/commandtypes';
+import type { MapCommand } from '@/lib/arcgis/typings/commandtypes';
 
 export class AddPortalLayersCommand implements MapCommand {
   private portalItemIds: string[];

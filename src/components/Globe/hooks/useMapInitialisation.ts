@@ -3,8 +3,8 @@ import EsriMap from '@arcgis/core/Map';
 import type SceneView from '@arcgis/core/views/SceneView';
 
 import { useMapBuild } from '@/lib/arcgis/hooks';
-import { SceneViewExecuter } from '@/lib/arcgis/typings/commandtypes';
-import { BBox, MapPoint } from '@/lib/config/schema';
+import type { SceneViewExecuter } from '@/lib/arcgis/typings/commandtypes';
+import type { BBox, MapPoint } from '@/lib/config/schema';
 import { useCallbackRef } from '@/lib/hooks/useCallbackRef';
 
 import { useMapCommands } from './useMapCommands';

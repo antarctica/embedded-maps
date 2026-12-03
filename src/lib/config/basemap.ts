@@ -8,12 +8,13 @@ import {
   isPointWithinBBox,
 } from '@/components/Map/utils/bboxUtils';
 
-export enum MapProjection {
-  ANTARCTIC = 'antarctic',
-  ARCTIC = 'arctic',
-  WORLD = 'world',
-  SOUTH_GEORGIA = 'south_georgia',
-}
+export const MapProjection = {
+  ANTARCTIC: 'antarctic',
+  ARCTIC: 'arctic',
+  WORLD: 'world',
+  SOUTH_GEORGIA: 'south_georgia',
+} as const;
+export type MapProjection = (typeof MapProjection)[keyof typeof MapProjection];
 
 export function getMapProjectionFromPosition([longitude, latitude]: [
   number,

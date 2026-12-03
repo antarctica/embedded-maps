@@ -10,10 +10,10 @@
   "scripts": {
     "prepare": "husky && npm run generate-sprites && npm run extract-theme-variables",
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc -b && vite build",
     "lint": "eslint . --fix",
     "preview": "vite preview",
-    "check-types": "tsc --noemit -p tsconfig.json",
+    "check-types": "tsc -b",
     "test": "npm run test:unit",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",

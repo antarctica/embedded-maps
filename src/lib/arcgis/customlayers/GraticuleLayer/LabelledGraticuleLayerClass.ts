@@ -39,7 +39,7 @@ type GraticuleBounds = {
   maxLatitude: number;
 };
 
-type GraticuleStyle = {
+export type GraticuleStyle = {
   line: { color: Color; width: number };
   label: {
     color: Color;
@@ -299,6 +299,7 @@ export class LabelledGraticuleLayer extends FeatureLayer {
   }
 
   set graticuleStyle(value: GraticuleStyle) {
+    this._graticuleStyle = value;
     this.renderer = new SimpleRenderer({
       symbol: new SimpleLineSymbol({
         color: value.line.color,

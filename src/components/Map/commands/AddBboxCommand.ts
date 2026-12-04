@@ -4,7 +4,7 @@ import type MapView from '@arcgis/core/views/MapView';
 import { createScaleAwarePolygonLayer } from '@/lib/arcgis/customlayers/ScaleAwarePolygonLayer/createScaleAwarePolygonLayer';
 import type { MapCommand } from '@/lib/arcgis/typings/commandtypes';
 import { getBasemapConfigForMapProjection, getMapProjectionFromBbox } from '@/lib/config/basemap';
-import type { BBox } from '@/lib/config/schema';
+import type { BBox } from '@/state/urlState';
 
 import { calculateEnvelopeBbox, createGeometryFromBBox } from '../utils/bboxUtils';
 import { applyBasemapConstraints } from '../utils/mapViewUtils';

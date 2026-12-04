@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import { type MapCommand } from '@/lib/arcgis/typings/commandtypes';
-import { BBox, MapPoint } from '@/lib/config/schema';
+import { BBox, MapPoint } from '@/state/urlState';
 
 import { AddAssetLayerCommand } from '../commands/AddAssetLayerCommand';
 import { AddBboxVisualizationCommand } from '../commands/AddBboxVisualizationCommand';

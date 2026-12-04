@@ -10,8 +10,8 @@ import type MeshVertexAttributes from '@arcgis/core/geometry/support/MeshVertexA
 
 import { isEsriExtent } from '@/lib/arcgis/util/geometry';
 import { getBasemapConfigForMapProjection, MapProjection } from '@/lib/config/basemap';
-import { BBox } from '@/lib/config/schema';
 import { isDefined } from '@/lib/types/typeGuards';
+import { BBox } from '@/state/urlState';
 
 /**
  * Reference the BBOX spec to understand the behavior around the antimeridian:

@@ -5,7 +5,7 @@ import React from 'react';
 import { tv } from 'tailwind-variants';
 
 import { ArcMapView } from '@/lib/arcgis/components/ArcView/ArcMapView';
-import { BBox, MapPoint } from '@/lib/config/schema';
+import { BBox, MapPoint } from '@/state/urlState';
 
 import { Globe } from '../Globe';
 import LoadingScrim from '../LoadingScrim';

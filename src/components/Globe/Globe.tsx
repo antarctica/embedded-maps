@@ -14,8 +14,8 @@ import { useCurrentMapView, useWatchEffect } from '@/lib/arcgis/hooks';
 import { isEsriPoint } from '@/lib/arcgis/util/geometry';
 import { getLonLatFromMapPoint } from '@/lib/arcgis/util/geometry';
 import { isPolarProjection } from '@/lib/config/basemap';
-import { BBox, MapPoint } from '@/lib/config/schema';
 import { isDefined } from '@/lib/types/typeGuards';
+import { BBox, MapPoint } from '@/state/urlState';
 
 import { useMapInitialisation } from './hooks/useMapInitialisation';
 

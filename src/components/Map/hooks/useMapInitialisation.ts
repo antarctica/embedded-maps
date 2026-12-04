@@ -4,8 +4,8 @@ import type MapView from '@arcgis/core/views/MapView';
 
 import { useMapBuild } from '@/lib/arcgis/hooks';
 import type { MapViewExecuter } from '@/lib/arcgis/typings/commandtypes';
-import type { BBox, MapPoint } from '@/lib/config/schema';
 import { useCallbackRef } from '@/lib/hooks/useCallbackRef';
+import type { BBox, MapPoint } from '@/state/urlState';
 
 import { useMapCommands } from './useMapCommands';
 

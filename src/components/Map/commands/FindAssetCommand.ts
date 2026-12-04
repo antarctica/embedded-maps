@@ -15,8 +15,8 @@ import {
   ASSETTYPEFIELDNAME,
 } from '@/lib/config/assetLayer';
 import { getBasemapConfigForMapProjection, getMapProjectionFromBbox } from '@/lib/config/basemap';
-import type { BBox } from '@/lib/config/schema';
 import { isDefined } from '@/lib/types/typeGuards';
+import type { BBox } from '@/state/urlState';
 
 import { applyBasemapConstraints } from '../utils/mapViewUtils';
 

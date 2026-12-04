@@ -7,8 +7,8 @@ import type MapView from '@arcgis/core/views/MapView';
 import type { MapCommand } from '@/lib/arcgis/typings/commandtypes';
 import { getBasemapConfigForMapProjection, getMapProjectionFromBbox } from '@/lib/config/basemap';
 import { DEFAULT_POINT_SYMBOL } from '@/lib/config/layerStyles';
-import type { BBox, MapPoint } from '@/lib/config/schema';
-import { isCoordinatePair } from '@/lib/config/schema';
+import type { BBox, MapPoint } from '@/state/urlState';
+import { isCoordinatePair } from '@/state/urlState';
 
 import { applyBasemapConstraints } from '../utils/mapViewUtils';
 

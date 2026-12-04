@@ -1,7 +1,6 @@
 /// <reference types="vitest/config" />
 import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
-import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { msw } from 'msw/vite';
@@ -19,7 +18,6 @@ export default ({ mode }: { mode: string }) => {
         // them with TypeScript's experimentalDecorators semantics, from tsconfig.app.json.
         plugins: [['@babel/plugin-syntax-decorators', { legacy: true }]],
       }),
-      tanstackRouter(),
       tailwindcss(),
       msw(),
     ],

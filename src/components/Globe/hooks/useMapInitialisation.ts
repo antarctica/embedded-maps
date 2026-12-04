@@ -4,8 +4,8 @@ import type SceneView from '@arcgis/core/views/SceneView';
 
 import { useMapBuild } from '@/lib/arcgis/hooks';
 import type { SceneViewExecuter } from '@/lib/arcgis/typings/commandtypes';
-import type { BBox, MapPoint } from '@/lib/config/schema';
 import { useCallbackRef } from '@/lib/hooks/useCallbackRef';
+import type { BBox, MapPoint } from '@/state/urlState';
 
 import { useMapCommands } from './useMapCommands';
 

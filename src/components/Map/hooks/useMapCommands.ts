@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { useArcPopup } from '@/lib/arcgis/contexts/ArcPopupContext';
 import { type MapCommand } from '@/lib/arcgis/typings/commandtypes';
-import { BBox, MapPoint } from '@/lib/config/schema';
+import { BBox, MapPoint } from '@/state/urlState';
 
 import { AddBboxCommand } from '../commands/AddBboxCommand';
 import { AddGraticuleCommand } from '../commands/AddGraticuleCommand';

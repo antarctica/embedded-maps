@@ -1,7 +1,6 @@
 import { fileURLToPath } from 'node:url';
 
 import js from '@eslint/js';
-import pluginRouter from '@tanstack/eslint-plugin-router';
 import vitest from '@vitest/eslint-plugin';
 import prettier from 'eslint-config-prettier/flat';
 import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
@@ -34,7 +33,6 @@ const legacyFiles = [
   'src/lib/config/**',
   'src/lib/helpers/**',
   'src/lib/hooks/**',
-  'src/routes/**',
 ];
 
 const typeAware = {
@@ -49,7 +47,7 @@ export default defineConfig([
   includeIgnoreFile(fileURLToPath(new URL('.gitignore', import.meta.url))),
   {
     name: 'ignores',
-    ignores: ['public/arcgis/**', 'styled-system/**', 'src/routeTree.gen.ts', 'tmp/**'],
+    ignores: ['public/arcgis/**', 'styled-system/**', 'tmp/**'],
   },
   {
     name: 'typescript',
@@ -104,11 +102,6 @@ export default defineConfig([
         },
       ],
     },
-  },
-  {
-    name: 'router',
-    files: sourceFiles,
-    extends: [pluginRouter.configs['flat/recommended']],
   },
   {
     // Correctness only: prettier-plugin-tailwindcss orders and wraps classes.

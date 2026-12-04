@@ -9,7 +9,7 @@ import SimpleMarkerSymbol from '@arcgis/core/symbols/SimpleMarkerSymbol';
 
 import { createMeshGeometryFromBBox } from '@/components/Map/utils/bboxUtils';
 import type { MapCommand } from '@/lib/arcgis/typings/commandtypes';
-import type { BBox } from '@/lib/config/schema';
+import type { BBox } from '@/state/urlState';
 
 // Below this threshold, we use a point to represent the bbox on the globe
 const AREA_THRESHOLD = 20; // Square degrees

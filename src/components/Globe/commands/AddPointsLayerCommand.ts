@@ -5,8 +5,8 @@ import type EsriMap from '@arcgis/core/Map';
 
 import type { MapCommand } from '@/lib/arcgis/typings/commandtypes';
 import { DEFAULT_POINT_SYMBOL } from '@/lib/config/layerStyles';
-import type { MapPoint } from '@/lib/config/schema';
-import { isCoordinatePair } from '@/lib/config/schema';
+import type { MapPoint } from '@/state/urlState';
+import { isCoordinatePair } from '@/state/urlState';
 
 export class AddPointsLayerCommand implements MapCommand {
   private pointGraphicsLayer = new GraphicsLayer();

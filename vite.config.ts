@@ -6,6 +6,28 @@ import { playwright } from '@vitest/browser-playwright';
 import { msw } from 'msw/vite';
 import { defineConfig } from 'vite';
 
+const integrationTests = 'src/**/*.integration.test.{ts,tsx}';
+
+// A function, because Vitest writes the project name into each instance.
+function inChromium() {
+  return {
+    setupFiles: ['./src/test/setup.ts'],
+    browser: {
+      enabled: true,
+      headless: true,
+      // As the Playwright suite had it. The default is a 414 px wide phone, which clips the
+      // 800 × 500 test maps; at that width the app's map did not become ready.
+      viewport: { width: 1280, height: 720 },
+      provider: playwright({
+        // WebGL through ANGLE, even where Chromium blocklists the GPU, for MapView and SceneView.
+        launchOptions: { args: ['--ignore-gpu-blocklist', '--use-gl=angle'] },
+        contextOptions: { reducedMotion: 'reduce' },
+      }),
+      instances: [{ browser: 'chromium' as const }],
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
   // Relative asset paths, so one build can be served from any path.
@@ -31,13 +53,21 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: ['src/**/*.test.{ts,tsx}'],
-          setupFiles: ['./src/test/setup.ts'],
-          browser: {
-            enabled: true,
-            headless: true,
-            provider: playwright(),
-            instances: [{ browser: 'chromium' }],
-          },
+          exclude: [integrationTests],
+          ...inChromium(),
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'integration',
+          include: [integrationTests],
+          globalSetup: ['./src/test/integration.setup.ts'],
+          // These tests load the live basemaps and asset service, so allow for network time.
+          testTimeout: 30_000,
+          expect: { poll: { timeout: 10_000 } },
+          retry: 1,
+          ...inChromium(),
         },
       },
     ],

@@ -6,10 +6,10 @@ Test what a visitor sees or what the map reports, never which function or class 
 
 A real map is not free, so each test uses the cheapest map that has the behaviour it checks:
 
-| Tier      | Use it when the behaviour depends on          | Helper                               | Needs                  |
-| --------- | --------------------------------------------- | ------------------------------------ | ---------------------- |
-| No map    | Our own logic or rendering, given props       | `render` from `vitest-browser-react` | Nothing                |
-| Blank map | The map view: camera, scale, layers, symbols  | `renderBlankMap` (`./map`)           | The ArcGIS SDK CDN     |
+| Tier      | Use it when the behaviour depends on         | Helper                               | Needs              |
+| --------- | -------------------------------------------- | ------------------------------------ | ------------------ |
+| No map    | Our own logic or rendering, given props      | `render` from `vitest-browser-react` | Nothing            |
+| Blank map | The map view: camera, scale, layers, symbols | `renderBlankMap` (`./map`)           | The ArcGIS SDK CDN |
 
 Live-map tiers (the real basemaps and the Assets Tracking Service) arrive with the first test that needs them, following `bas-website-ops-map`.
 
@@ -32,6 +32,21 @@ test('shows the layer', async () => {
   // ...
 });
 ```
+
+`renderWithBlankMap(ui)` renders `ui` inside the map once its view is ready, under `ArcInternalViewProvider`, so `useCurrentMapView()` gives the map's view, as it does inside `ArcMapView`. Use it for map controls.
+
+```tsx
+import { renderWithBlankMap } from '@/test/map';
+
+test('zooms the map in', async () => {
+  const { screen, map } = await renderWithBlankMap(<ZoomControl />);
+  // ...
+});
+```
+
+`runStep(map, step)` runs a map step against the map, then its view step against the view. `isOnScreen(map, point)` checks a point is within the map, to a pixel.
+
+The first run after a new import can time out across many files while Vite re-optimises dependencies and reloads the page. Run it again before looking for a cause.
 
 ## Network
 

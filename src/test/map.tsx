@@ -1,5 +1,6 @@
 import type Point from '@arcgis/core/geometry/Point.js';
 import type SpatialReference from '@arcgis/core/geometry/SpatialReference.js';
+import type * as React from 'react';
 import { vi } from 'vitest';
 import { render, type RenderResult } from 'vitest-browser-react';
 
@@ -31,6 +32,19 @@ export async function renderBlankMap({
   const screen = await render(
     <div className="relative" style={{ width: size.width, height: size.height }}>
       <BlankMap spatialReference={spatialReference} />
+    </div>,
+  );
+  return { screen, map: await readyMap(screen.container) };
+}
+
+/** Renders `ui` inside a blank map, where `useCurrentMapView()` gives the map's view. */
+export async function renderWithBlankMap(
+  ui: React.ReactNode,
+  { size = defaultMapSize }: { size?: MapSize } = {},
+): Promise<{ screen: RenderResult; map: HTMLArcgisMapElement }> {
+  const screen = await render(
+    <div className="relative" style={{ width: size.width, height: size.height }}>
+      <BlankMap>{ui}</BlankMap>
     </div>,
   );
   return { screen, map: await readyMap(screen.container) };

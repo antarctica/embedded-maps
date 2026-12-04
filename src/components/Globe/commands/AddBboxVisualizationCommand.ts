@@ -7,8 +7,8 @@ import MeshSymbol3D from '@arcgis/core/symbols/MeshSymbol3D.js';
 import SimpleLineSymbol from '@arcgis/core/symbols/SimpleLineSymbol';
 import SimpleMarkerSymbol from '@arcgis/core/symbols/SimpleMarkerSymbol';
 
-import { createMeshGeometryFromBBox } from '@/components/Map/utils/bboxUtils';
 import type { MapCommand } from '@/lib/arcgis/typings/commandtypes';
+import { createMeshGeometryFromBBox } from '@/map/bbox';
 import type { BBox } from '@/state/urlState';
 
 // Below this threshold, we use a point to represent the bbox on the globe

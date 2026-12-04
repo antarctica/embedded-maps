@@ -2,12 +2,12 @@ import * as reactiveUtils from '@arcgis/core/core/reactiveUtils';
 import EsriMap from '@arcgis/core/Map';
 import type MapView from '@arcgis/core/views/MapView';
 
+import { useArcPopup } from '@/lib/arcgis/contexts/ArcPopupContext';
 import { useMapBuild } from '@/lib/arcgis/hooks';
-import type { MapViewExecuter } from '@/lib/arcgis/typings/commandtypes';
 import { useCallbackRef } from '@/lib/hooks/useCallbackRef';
+import { buildMap } from '@/map/mapSteps';
+import { runViewSteps } from '@/map/steps';
 import type { BBox, MapPoint } from '@/state/urlState';
-
-import { useMapCommands } from './useMapCommands';
 
 function createMap(): EsriMap {
   return new EsriMap();
@@ -45,18 +45,26 @@ export function useMapInitialisation({
   initialShowGraticule,
   postLoadCb,
 }: UseMapInitializationProps): UseMapInitializationResult {
-  const commands = useMapCommands({
-    initialAssetIds,
-    initialAssetTypes,
-    initialCenter,
-    initialBbox,
-    initialPoints,
-    initialPortalItemIds,
-    bboxForceRegionalExtent,
-    initialShowAssetPopup,
-    initialShowGraticule,
-  });
-  const { map, postInitCommands, isMapLoading, error } = useMapBuild(commands, createMap);
+  const { popupRef } = useArcPopup();
+  const { map, viewSteps, isMapLoading, error } = useMapBuild(
+    (newMap) =>
+      buildMap(
+        newMap,
+        {
+          centre: initialCenter,
+          bbox: initialBbox,
+          bboxForceRegionalExtent: bboxForceRegionalExtent ?? false,
+          points: initialPoints,
+          portalItemIds: initialPortalItemIds,
+          assetIds: initialAssetIds,
+          assetTypes: initialAssetTypes,
+          assetForcePopup: initialShowAssetPopup ?? false,
+          showGraticule: initialShowGraticule ?? false,
+        },
+        popupRef,
+      ),
+    createMap,
+  );
 
   const handleViewReady = useCallbackRef(async (view: MapView) => {
     const fatalErrorHandler = reactiveUtils.when(
@@ -69,7 +77,7 @@ export function useMapInitialisation({
       },
     );
     view.addHandles(fatalErrorHandler);
-    await Promise.all(postInitCommands.map((cmd) => (cmd.executeOnView as MapViewExecuter)(view)));
+    await runViewSteps(view, viewSteps);
     postLoadCb?.(view);
   });
 

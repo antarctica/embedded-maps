@@ -1,6 +1,9 @@
+import type Point from '@arcgis/core/geometry/Point.js';
 import type SpatialReference from '@arcgis/core/geometry/SpatialReference.js';
 import { vi } from 'vitest';
 import { render, type RenderResult } from 'vitest-browser-react';
+
+import type { MapStep } from '@/map/steps';
 
 import { BlankMap } from './BlankMap';
 
@@ -31,4 +34,23 @@ export async function renderBlankMap({
     </div>,
   );
   return { screen, map: await readyMap(screen.container) };
+}
+
+/** Runs a map step against the element's map, then its view step, if any, against the view. */
+export async function runStep(element: HTMLArcgisMapElement, step: MapStep): Promise<boolean> {
+  if (!element.map) throw new Error('arcgis-map has no map');
+  const viewStep = await step(element.map);
+  await viewStep?.(element.view);
+  return viewStep !== undefined;
+}
+
+/** Within the map, to a pixel: goTo fits a target exactly, so its edges land on the border. */
+export function isOnScreen(element: HTMLArcgisMapElement, point: Point): boolean {
+  const screenPoint = element.toScreen(point);
+  const within = (value: number, size: number) => value >= -1 && value <= size + 1;
+  return (
+    !!screenPoint &&
+    within(screenPoint.x, element.clientWidth) &&
+    within(screenPoint.y, element.clientHeight)
+  );
 }

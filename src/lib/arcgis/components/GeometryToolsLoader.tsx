@@ -6,9 +6,10 @@ export default function GeometryToolsLoader({ children }: React.PropsWithChildre
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    Promise.all([projectOperator.load(), shapePreservingProjectOperator.load()]).then(() =>
-      setIsLoaded(true),
-    );
+    Promise.all([
+      projectOperator.projectLoad(),
+      shapePreservingProjectOperator.shapePreservingProjectLoad(),
+    ]).then(() => setIsLoaded(true));
   }, []);
 
   if (!isLoaded) {

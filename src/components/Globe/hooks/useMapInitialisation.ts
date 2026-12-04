@@ -4,7 +4,9 @@ import type SceneView from '@arcgis/core/views/SceneView';
 
 import { useMapBuild } from '@/lib/arcgis/hooks';
 import type { SceneViewExecuter } from '@/lib/arcgis/typings/commandtypes';
+import { executeMapCommands } from '@/lib/arcgis/util/executeMapCommands';
 import { useCallbackRef } from '@/lib/hooks/useCallbackRef';
+import type { MapStepResults } from '@/map/steps';
 import type { BBox, MapPoint } from '@/state/urlState';
 
 import { useMapCommands } from './useMapCommands';
@@ -41,7 +43,19 @@ export function useMapInitialisation({
     initialBbox,
     initialPoints,
   });
-  const { map, postInitCommands, isMapLoading, error } = useMapBuild(commands, createMap);
+  // The globe still runs commands until it moves to map steps.
+  const { map, viewSteps, isMapLoading, error } = useMapBuild(
+    async (newMap): Promise<MapStepResults<SceneView>> => {
+      const { viewCommands, errors } = await executeMapCommands(newMap, commands);
+      return {
+        viewSteps: viewCommands.map((command) => async (view: SceneView) => {
+          await (command.executeOnView as SceneViewExecuter)(view);
+        }),
+        errors,
+      };
+    },
+    createMap,
+  );
 
   const handleViewReady = useCallbackRef(async (view: SceneView) => {
     const fatalErrorHandler = reactiveUtils.when(
@@ -54,9 +68,7 @@ export function useMapInitialisation({
       },
     );
     view.addHandles(fatalErrorHandler);
-    await Promise.all(
-      postInitCommands.map((cmd) => (cmd.executeOnView as SceneViewExecuter)(view)),
-    );
+    await Promise.all(viewSteps.map((step) => step(view)));
     postLoadCb?.(view);
   });
 

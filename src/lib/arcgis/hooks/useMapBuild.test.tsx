@@ -3,58 +3,47 @@ import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderHook } from 'vitest-browser-react';
 
-import type { MapCommand, ViewCommand } from '../typings/commandtypes';
+import type { MapStepResults, ViewStep } from '@/map/steps';
+
 import { useMapBuild } from './useMapBuild';
 
 function StrictWrapper({ children }: React.PropsWithChildren): React.ReactElement {
   return <React.StrictMode>{children}</React.StrictMode>;
 }
 
+const built = (result: Partial<MapStepResults> = {}): Promise<MapStepResults> =>
+  Promise.resolve({ viewSteps: [], errors: [], ...result });
+
 describe('useMapBuild', () => {
   it('builds the map once under StrictMode', async () => {
     const createMap = vi.fn(() => new EsriMap());
-    const command: MapCommand = { executeOnMap: vi.fn(async () => undefined) };
-    const commands = [command];
+    const build = vi.fn(() => built());
 
-    const { result } = await renderHook(() => useMapBuild(commands, createMap), {
+    const { result } = await renderHook(() => useMapBuild(build, createMap), {
       wrapper: StrictWrapper,
     });
 
     await expect.poll(() => result.current.isMapLoading).toBe(false);
 
     expect(createMap).toHaveBeenCalledTimes(1);
-    expect(command.executeOnMap).toHaveBeenCalledTimes(1);
+    expect(build).toHaveBeenCalledTimes(1);
     expect(result.current.map).toBe(createMap.mock.results[0]?.value);
   });
 
-  it('collects view commands and keeps building after a failing command', async () => {
-    const viewCommand: ViewCommand = { executeOnView: vi.fn() };
+  it('returns the view steps and the first error', async () => {
+    const viewStep: ViewStep = vi.fn();
     const failure = new Error('layer failed');
-    const commands: MapCommand[] = [
-      { executeOnMap: async () => viewCommand },
-      {
-        executeOnMap: async () => {
-          throw failure;
-        },
-      },
-      { executeOnMap: async () => viewCommand },
-    ];
 
-    const { result } = await renderHook(() => useMapBuild(commands, () => new EsriMap()));
+    const { result } = await renderHook(() =>
+      useMapBuild(
+        () => built({ viewSteps: [viewStep], errors: [failure, new Error('second')] }),
+        () => new EsriMap(),
+      ),
+    );
 
     await expect.poll(() => result.current.isMapLoading).toBe(false);
 
-    expect(result.current.postInitCommands).toEqual([viewCommand, viewCommand]);
+    expect(result.current.viewSteps).toEqual([viewStep]);
     expect(result.current.error).toBe(failure);
-  });
-
-  it('waits while commands are undefined', async () => {
-    const createMap = vi.fn(() => new EsriMap());
-
-    const { result } = await renderHook(() => useMapBuild(undefined, createMap));
-
-    expect(result.current.isMapLoading).toBe(true);
-    expect(result.current.map).toBeNull();
-    expect(createMap).not.toHaveBeenCalled();
   });
 });

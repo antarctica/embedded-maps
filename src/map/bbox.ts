@@ -6,7 +6,6 @@ import Polygon from '@arcgis/core/geometry/Polygon';
 import Polyline from '@arcgis/core/geometry/Polyline';
 import SpatialReference from '@arcgis/core/geometry/SpatialReference';
 import MeshComponent from '@arcgis/core/geometry/support/MeshComponent';
-import type MeshVertexAttributes from '@arcgis/core/geometry/support/MeshVertexAttributes';
 
 import { isEsriExtent } from '@/lib/arcgis/util/geometry';
 import { getBasemapConfigForMapProjection, MapProjection } from '@/lib/config/basemap';
@@ -60,7 +59,7 @@ export function createGeometryFromBBox(bbox: BBox, projection: MapProjection): P
   const bboxPolygon = Polygon.fromExtent(extent);
 
   // Project the polygon to the target map projection while preserving its shape
-  const projectedBboxPolygon = shapePreservingProjectOperator.execute(
+  const projectedBboxPolygon = shapePreservingProjectOperator.shapePreservingProjectExecute(
     bboxPolygon,
     getBasemapConfigForMapProjection(projection).spatialReference,
   );
@@ -151,7 +150,7 @@ export function createMeshGeometryFromBBox(
     components: [component],
     vertexAttributes: {
       position: new Float64Array(vertices),
-    } as MeshVertexAttributes,
+    },
     spatialReference: { wkid: 4326 },
     vertexSpace: {
       type: 'georeferenced',
@@ -232,7 +231,7 @@ export function convertExtentToBBox(extent: Extent): BBox {
     return convertExtentToBBoxWithAntimeridianNormalization(extent);
   }
 
-  const projectedExtent = projectOperator.execute(extent, SpatialReference.WGS84);
+  const projectedExtent = projectOperator.projectExecute(extent, SpatialReference.WGS84);
   if (isDefined(projectedExtent) && isEsriExtent(projectedExtent)) {
     return convertExtentToBBoxWithAntimeridianNormalization(projectedExtent);
   }

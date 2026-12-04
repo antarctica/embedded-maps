@@ -16,10 +16,6 @@ const testFiles = ['**/*.test.{ts,tsx}'];
 const nodeFiles = ['vite.config.ts', 'eslint.config.mts', 'scripts/**/*.ts'];
 // Playwright suite, removed in Phase 6. It is in no tsconfig, so it is linted without types.
 const e2eFiles = ['e2e/**/*.ts'];
-// Temporary: code that Phases 3 and 4 delete or rewrite keeps the rules it had before
-// (recommended, without type information).
-// Remove this list, and the 'typescript-legacy' block, when it is empty.
-const legacyFiles = ['src/lib/config/**', 'src/lib/helpers/**', 'src/lib/hooks/**'];
 
 const typeAware = {
   globals: globals.browser,
@@ -38,7 +34,6 @@ export default defineConfig([
   {
     name: 'typescript',
     files: sourceFiles,
-    ignores: legacyFiles,
     extends: [js.configs.recommended, tseslint.configs.strictTypeChecked],
     languageOptions: typeAware,
     rules: {
@@ -47,12 +42,6 @@ export default defineConfig([
       // this rule cannot trace, so it rejects every SDK object passed to the SDK.
       '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
     },
-  },
-  {
-    name: 'typescript-legacy',
-    files: legacyFiles,
-    extends: [js.configs.recommended, tseslint.configs.recommended],
-    languageOptions: { globals: globals.browser },
   },
   {
     name: 'node',
@@ -73,7 +62,6 @@ export default defineConfig([
   {
     name: 'react-conventions',
     files: sourceFiles,
-    ignores: legacyFiles,
     rules: {
       'no-restricted-syntax': [
         'error',

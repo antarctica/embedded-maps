@@ -1,8 +1,8 @@
 import SpatialReference from '@arcgis/core/geometry/SpatialReference';
 import type Graphic from '@arcgis/core/Graphic';
 import FeatureLayer from '@arcgis/core/layers/FeatureLayer';
-import type * as React from 'react';
 
+import type { WhenPopupMounted } from '@/lib/arcgis/contexts/ArcPopupContext';
 import { isEsriPoint } from '@/lib/arcgis/util/geometry';
 import {
   ASSETIDFIELDNAME,
@@ -87,13 +87,13 @@ interface ShowAssetsOptions {
   /** Frame the assets. False when another location decides the view. */
   frame: boolean;
   openPopup: boolean;
-  popupRef?: React.RefObject<HTMLArcgisPopupElement | null>;
+  whenPopupMounted?: WhenPopupMounted;
 }
 
 /** Adds the asset layer. When assets were found, frames them and can open their popup. */
 export function showAssets(
   { layer, features }: FoundAssets,
-  { frame, openPopup, popupRef }: ShowAssetsOptions,
+  { frame, openPopup, whenPopupMounted }: ShowAssetsOptions,
 ): MapStep {
   return (map) => {
     map.add(layer);
@@ -108,8 +108,8 @@ export function showAssets(
       }
       // Open the slotted arcgis-popup rather than view.openPopup(), which uses the view's
       // internal popup and renders beneath the map controls.
-      const popup = popupRef?.current;
-      if (openPopup && popup) {
+      if (openPopup && whenPopupMounted) {
+        const popup = await whenPopupMounted();
         popup.highlightDisabled = true;
         popup.updateLocationEnabled = true;
         popup.features = features;

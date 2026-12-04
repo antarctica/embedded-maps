@@ -75,7 +75,7 @@ export function Map({
     useElementSize<HTMLDivElement>(borderBoxObserver);
   const [areLayersLoading, setAreLayersLoading] = React.useState(true);
   const [initialViewpoint, setInitialViewpoint] = React.useState<Viewpoint | undefined>(undefined);
-  const { popupRef } = useArcPopup();
+  const { whenPopupMounted } = useArcPopup();
   const { map, error, isMapLoading, handleViewReady } = useMapInitialisation(
     (newMap) =>
       buildMap(
@@ -91,7 +91,7 @@ export function Map({
           assetForcePopup: initialShowAssetPopup ?? false,
           showGraticule: showGraticule ?? false,
         },
-        popupRef,
+        whenPopupMounted,
       ),
     (view) => {
       setIsMapViewLoading(false);

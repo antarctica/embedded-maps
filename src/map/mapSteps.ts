@@ -1,7 +1,7 @@
 import Basemap from '@arcgis/core/Basemap';
 import type EsriMap from '@arcgis/core/Map';
-import type * as React from 'react';
 
+import type { WhenPopupMounted } from '@/lib/arcgis/contexts/ArcPopupContext';
 import { getBasemapConfigForMapProjection, type MapProjection } from '@/lib/config/basemap';
 import type { MapParams } from '@/state/urlState';
 
@@ -38,13 +38,13 @@ interface MapStepContext {
   location: MapLocation;
   projection: MapProjection;
   assets?: FoundAssets;
-  popupRef?: React.RefObject<HTMLArcgisPopupElement | null>;
+  whenPopupMounted?: WhenPopupMounted;
 }
 
 /** The steps the URL asks for, in layer order. Only the step for the location frames the view. */
 export function mapSteps(
   params: MapStepParams,
-  { location, projection, assets, popupRef }: MapStepContext,
+  { location, projection, assets, whenPopupMounted }: MapStepContext,
 ): MapStep[] {
   const steps: MapStep[] = [];
 
@@ -56,7 +56,7 @@ export function mapSteps(
       showAssets(assets, {
         frame: location.kind === 'assets',
         openPopup: params.assetForcePopup,
-        popupRef,
+        whenPopupMounted,
       }),
     );
   }
@@ -82,7 +82,7 @@ export function mapSteps(
 export async function buildMap(
   map: EsriMap,
   params: MapStepParams,
-  popupRef?: React.RefObject<HTMLArcgisPopupElement | null>,
+  whenPopupMounted?: WhenPopupMounted,
 ): Promise<MapStepResults> {
   const assets = hasAssetParams(params) ? await findAssets(params) : undefined;
   const location = resolveLocation(params, assets && assetEnvelope(assets.features));
@@ -94,7 +94,7 @@ export async function buildMap(
 
   const { viewSteps, errors } = await runMapSteps(
     map,
-    mapSteps(params, { location, projection, assets, popupRef }),
+    mapSteps(params, { location, projection, assets, whenPopupMounted }),
   );
   return { viewSteps: [applyRegion(region), ...viewSteps], errors };
 }

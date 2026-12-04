@@ -124,8 +124,6 @@ build-prod:
 build-stage:
   stage: 🏗️ build-stage
   image: node:24-alpine
-  variables:
-    VITE_BASE_PATH: '/v1'
   script:
     - npm ci
     - npm run lint

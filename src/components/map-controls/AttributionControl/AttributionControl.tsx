@@ -3,9 +3,8 @@ import * as React from 'react';
 import { Button, composeRenderProps, ToggleButton } from 'react-aria-components';
 import { cn, tv } from 'tailwind-variants';
 
+import { InfoIcon } from '@/components/ui/icons';
 import { focusRing, insetfocusRing } from '@/styles/recipes/focusRing';
-
-import SvgIcon from '../../SvgIcon';
 
 const attributionStyles = tv({
   slots: {
@@ -121,7 +120,7 @@ export function AttributionControl({
           isSelected={showPoweredBy}
           onChange={setShowPoweredBy}
         >
-          <SvgIcon name="icon-info" size={16} />
+          <InfoIcon width={16} height={16} />
         </ToggleButton>
       </div>
     </div>

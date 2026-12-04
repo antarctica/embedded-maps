@@ -2,9 +2,8 @@ import { tv } from 'tailwind-variants';
 
 import { IconButton } from '@/components/Button/IconButton';
 import { Divider } from '@/components/Divider/Divider';
+import { AddIcon, SubtractIcon } from '@/components/ui/icons';
 import { useCurrentMapView, useWatchState } from '@/lib/arcgis/hooks';
-
-import SvgIcon from '../../SvgIcon';
 
 const zoomButton = tv({
   slots: {
@@ -26,7 +25,7 @@ function ZoomControl() {
     <div className={wrapper()}>
       <IconButton
         className={button()}
-        icon={<SvgIcon name="icon-add" />}
+        icon={<AddIcon />}
         aria-label="Zoom In"
         isDisabled={!canZoomIn}
         onPress={() => {
@@ -39,7 +38,7 @@ function ZoomControl() {
       <Divider className="bg-accent-10 theme-bsk1:bg-gray-8" orientation="horizontal" />
       <IconButton
         className={button()}
-        icon={<SvgIcon name="icon-subtract" />}
+        icon={<SubtractIcon />}
         aria-label="Zoom Out"
         isDisabled={!canZoomOut}
         onPress={() => {

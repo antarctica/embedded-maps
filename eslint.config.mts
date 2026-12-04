@@ -20,11 +20,8 @@ const e2eFiles = ['e2e/**/*.ts'];
 // (recommended, without type information).
 // Remove this list, and the 'typescript-legacy' block, when it is empty.
 const legacyFiles = [
-  'scripts/extract-sprites.ts',
-  'scripts/generate-sprites.ts',
   'src/components/Globe/**',
   'src/components/Map/**',
-  'src/components/SvgIcon/**',
   'src/lib/arcgis/components/**',
   'src/lib/arcgis/contexts/**',
   'src/lib/arcgis/hooks/**',

@@ -8,7 +8,7 @@
     "npm": ">=11.0.0"
   },
   "scripts": {
-    "prepare": "husky && npm run generate-sprites && npm run extract-theme-variables",
+    "prepare": "husky && npm run extract-theme-variables",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
@@ -21,9 +21,7 @@
     "test:e2e": "cd e2e/config && docker compose run --rm test",
     "test:e2e:update": "cd e2e/config && UPDATE_SNAPSHOTS=true UPDATE_HARS=true docker compose run --rm test",
     "test:e2e:update-snapshots": "cd e2e/config && UPDATE_SNAPSHOTS=true docker compose run --rm test",
-    "extract-sprites": "tsx scripts/extract-sprites.ts",
     "extract-theme-variables": "tsx scripts/extract-theme-variables.ts && prettier --write src/lib/helpers/tailwind-theme.gen.ts",
-    "generate-sprites": "tsx scripts/generate-sprites.ts",
     "update-health-check": "tsx scripts/update-health-check.ts"
   },
   "lint-staged": {
@@ -64,7 +62,6 @@
     "@vitest/eslint-plugin": "^1.6.28",
     "axe-core": "^4.14.1",
     "babel-plugin-react-compiler": "^1.0.0",
-    "cheerio": "^1.2.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-better-tailwindcss": "^4.11.0",
@@ -78,7 +75,6 @@
     "playwright": "^1.64.1",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.0",
-    "svgo": "^4.1.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",

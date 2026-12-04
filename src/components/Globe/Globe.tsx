@@ -5,7 +5,7 @@ import type SceneViewEnvironment from '@arcgis/core/views/3d/environment/Environ
 import VirtualLighting from '@arcgis/core/views/3d/environment/VirtualLighting.js';
 import type SceneView from '@arcgis/core/views/SceneView';
 import WebsceneColorBackground from '@arcgis/core/webscene/background/ColorBackground.js';
-import React, { useCallback, useEffect, useState } from 'react';
+import * as React from 'react';
 import { tv } from 'tailwind-variants';
 
 import { ArcSceneView } from '@/lib/arcgis/components/ArcView/ArcSceneView';
@@ -15,10 +15,9 @@ import { isEsriPoint } from '@/lib/arcgis/util/geometry';
 import { getLonLatFromMapPoint } from '@/lib/arcgis/util/geometry';
 import { isPolarProjection } from '@/lib/config/basemap';
 import { isDefined } from '@/lib/types/typeGuards';
+import { buildGlobe } from '@/map/globe/globeSteps';
 import { whenLayersDrawn } from '@/map/whenLayersDrawn';
 import { BBox, MapPoint } from '@/state/urlState';
-
-import { runGlobeCommands, useMapCommands } from './hooks/useMapCommands';
 
 const globe = tv({
   slots: {
@@ -90,11 +89,11 @@ export function Globe({
   initialAssetTypes,
 }: GlobeProps) {
   const mapView = useCurrentMapView();
-  const [sceneView, setSceneView] = useState<SceneView>();
+  const [sceneView, setSceneView] = React.useState<SceneView>();
   const [isSceneViewLoading, setIsSceneViewLoading] = React.useState(true);
   const [areLayersLoading, setAreLayersLoading] = React.useState(true);
 
-  const synchroniseSceneView = useCallback(
+  const synchroniseSceneView = React.useCallback(
     (sceneView: SceneView | undefined) => {
       if (!sceneView) {
         return;
@@ -108,9 +107,9 @@ export function Globe({
 
       try {
         sceneView.viewpoint = correctedViewpoint;
-        if (mapView.spatialReference?.wkid && isPolarProjection(mapView.spatialReference.wkid)) {
-          const camera = sceneView?.viewpoint.camera?.clone();
-          const cameraPosition = camera?.position?.clone();
+        if (mapView.spatialReference.wkid && isPolarProjection(mapView.spatialReference.wkid)) {
+          const camera = sceneView.viewpoint.camera?.clone();
+          const cameraPosition = camera?.position.clone();
           if (
             !isDefined(camera) ||
             !isDefined(cameraPosition) ||
@@ -131,14 +130,14 @@ export function Globe({
     [mapView],
   );
 
-  const commands = useMapCommands({
-    initialAssetIds,
-    initialBbox,
-    initialPoints,
-    initialAssetTypes,
-  });
   const { map, handleViewReady } = useMapInitialisation(
-    (newMap) => runGlobeCommands(newMap, commands),
+    (newMap) =>
+      buildGlobe(newMap, {
+        bbox: initialBbox,
+        points: initialPoints,
+        assetIds: initialAssetIds,
+        assetTypes: initialAssetTypes,
+      }),
     (view) => {
       setIsSceneViewLoading(false);
       void whenLayersDrawn(view).then(() => {
@@ -163,7 +162,7 @@ export function Globe({
     () => {
       if (sceneView?.interacting || sceneView?.animation) {
         try {
-          mapView?.set('viewpoint', sceneView.viewpoint);
+          mapView.set('viewpoint', sceneView.viewpoint);
         } catch {
           // swallow error
         }
@@ -175,7 +174,7 @@ export function Globe({
   );
 
   // Prevent focus on ArcSceneView and its children
-  useEffect(() => {
+  React.useEffect(() => {
     if (sceneView) {
       const container = sceneView.container;
       if (container) {
@@ -219,7 +218,7 @@ export function Globe({
             const sceneView = event.target.view;
             setSceneView(sceneView);
             synchroniseSceneView(sceneView);
-            handleViewReady(sceneView);
+            void handleViewReady(sceneView);
           }}
           environment={
             {

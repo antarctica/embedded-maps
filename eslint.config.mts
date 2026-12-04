@@ -19,13 +19,7 @@ const e2eFiles = ['e2e/**/*.ts'];
 // Temporary: code that Phases 3 and 4 delete or rewrite keeps the rules it had before
 // (recommended, without type information).
 // Remove this list, and the 'typescript-legacy' block, when it is empty.
-const legacyFiles = [
-  'src/components/Globe/**',
-  'src/lib/arcgis/typings/**',
-  'src/lib/config/**',
-  'src/lib/helpers/**',
-  'src/lib/hooks/**',
-];
+const legacyFiles = ['src/lib/config/**', 'src/lib/helpers/**', 'src/lib/hooks/**'];
 
 const typeAware = {
   globals: globals.browser,

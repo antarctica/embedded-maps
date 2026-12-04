@@ -23,16 +23,21 @@ function pointSymbol(point: MapPoint) {
   return symbol;
 }
 
+/** A graphic for each point, in its own colour and size when it gives them. */
+export function pointGraphics(points: MapPoint[]): Graphic[] {
+  return points.map((point) => {
+    const [longitude, latitude] = lonLat(point);
+    return new Graphic({
+      geometry: new Point({ longitude, latitude }),
+      symbol: pointSymbol(point),
+    });
+  });
+}
+
 /** Draws the points and frames them. */
 export function showPoints(points: MapPoint[]): MapStep {
   return (map) => {
-    const graphics = points.map((point) => {
-      const [longitude, latitude] = lonLat(point);
-      return new Graphic({
-        geometry: new Point({ longitude, latitude }),
-        symbol: pointSymbol(point),
-      });
-    });
+    const graphics = pointGraphics(points);
     map.add(new GraphicsLayer({ title: 'point-graphics-layer', graphics }));
 
     return Promise.resolve(async (view) => {

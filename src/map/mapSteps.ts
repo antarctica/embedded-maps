@@ -1,3 +1,4 @@
+import Basemap from '@arcgis/core/Basemap';
 import type EsriMap from '@arcgis/core/Map';
 import type * as React from 'react';
 
@@ -87,7 +88,9 @@ export async function buildMap(
   const location = resolveLocation(params, assets && assetEnvelope(assets.features));
   const projection = resolveProjection(location);
   const region = getBasemapConfigForMapProjection(projection);
-  map.basemap = region.basemap;
+  // A new basemap for each map: destroying a map destroys its basemap and the basemap's portal
+  // item, and a clone shares the portal item.
+  map.basemap = new Basemap({ portalItem: { id: region.basemap.portalItem?.id } });
 
   const { viewSteps, errors } = await runMapSteps(
     map,

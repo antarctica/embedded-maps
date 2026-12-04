@@ -1,19 +1,19 @@
 import type MapView from '@arcgis/core/views/MapView';
 import type SceneView from '@arcgis/core/views/SceneView';
-import { useCallback, useContext, useEffect, useId, useState } from 'react';
+import * as React from 'react';
 
 import { ArcViewContext } from '../contexts/ArcViewContext/ArcViewContext';
 
 export function useCreateView(id?: string) {
-  const [view, setView] = useState<MapView | SceneView>();
+  const [view, setView] = React.useState<MapView | SceneView>();
 
-  const internalId = useId();
+  const internalId = React.useId();
   const mapId = id ?? internalId;
 
-  const mountedViewsContext = useContext(ArcViewContext);
+  const mountedViewsContext = React.useContext(ArcViewContext);
   const { onViewMount, onViewUnmount } = mountedViewsContext ?? {};
 
-  const onViewReady = useCallback(
+  const onViewReady = React.useCallback(
     (view: MapView | SceneView) => {
       setView(view);
       onViewMount?.(view, mapId);
@@ -21,7 +21,7 @@ export function useCreateView(id?: string) {
     [mapId, onViewMount],
   );
 
-  useEffect(
+  React.useEffect(
     () => () => {
       onViewUnmount?.(mapId);
     },

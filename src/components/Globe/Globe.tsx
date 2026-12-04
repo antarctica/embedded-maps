@@ -1,4 +1,3 @@
-import * as reactiveUtils from '@arcgis/core/core/reactiveUtils.js';
 import Point from '@arcgis/core/geometry/Point';
 import type Viewpoint from '@arcgis/core/Viewpoint';
 import type SceneViewConstraints from '@arcgis/core/views/3d/constraints/Constraints';
@@ -11,13 +10,15 @@ import { tv } from 'tailwind-variants';
 
 import { ArcSceneView } from '@/lib/arcgis/components/ArcView/ArcSceneView';
 import { useCurrentMapView, useWatchEffect } from '@/lib/arcgis/hooks';
+import { useMapInitialisation } from '@/lib/arcgis/hooks/useMapInitialisation';
 import { isEsriPoint } from '@/lib/arcgis/util/geometry';
 import { getLonLatFromMapPoint } from '@/lib/arcgis/util/geometry';
 import { isPolarProjection } from '@/lib/config/basemap';
 import { isDefined } from '@/lib/types/typeGuards';
+import { whenLayersDrawn } from '@/map/whenLayersDrawn';
 import { BBox, MapPoint } from '@/state/urlState';
 
-import { useMapInitialisation } from './hooks/useMapInitialisation';
+import { runGlobeCommands, useMapCommands } from './hooks/useMapCommands';
 
 const globe = tv({
   slots: {
@@ -130,27 +131,21 @@ export function Globe({
     [mapView],
   );
 
-  const { map, handleViewReady } = useMapInitialisation({
+  const commands = useMapCommands({
     initialAssetIds,
     initialBbox,
     initialPoints,
     initialAssetTypes,
-    postLoadCb: (view) => {
-      if (!view || !view.map) {
-        return;
-      }
+  });
+  const { map, handleViewReady } = useMapInitialisation(
+    (newMap) => runGlobeCommands(newMap, commands),
+    (view) => {
       setIsSceneViewLoading(false);
-      const map = view.map;
-      const layers = map.allLayers;
-      Promise.all(layers.map((Layer) => view.whenLayerView(Layer))).then((layerViews) => {
-        Promise.all(
-          layerViews.map((layerView) => reactiveUtils.whenOnce(() => !layerView.updating)),
-        ).then(() => {
-          setAreLayersLoading(false);
-        });
+      void whenLayersDrawn(view).then(() => {
+        setAreLayersLoading(false);
       });
     },
-  });
+  );
 
   useWatchEffect(
     () => mapView.viewpoint,

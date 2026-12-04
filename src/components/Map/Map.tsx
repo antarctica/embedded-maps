@@ -1,11 +1,14 @@
-import * as reactiveUtils from '@arcgis/core/core/reactiveUtils.js';
-import Viewpoint from '@arcgis/core/Viewpoint';
+import type Viewpoint from '@arcgis/core/Viewpoint';
 import { useElementSize } from '@mantine/hooks';
-import React from 'react';
+import * as React from 'react';
 import { tv } from 'tailwind-variants';
 
 import { ArcMapView } from '@/lib/arcgis/components/ArcView/ArcMapView';
-import { BBox, MapPoint } from '@/state/urlState';
+import { useArcPopup } from '@/lib/arcgis/contexts/ArcPopupContext';
+import { useMapInitialisation } from '@/lib/arcgis/hooks/useMapInitialisation';
+import { buildMap } from '@/map/mapSteps';
+import { whenLayersDrawn } from '@/map/whenLayersDrawn';
+import type { BBox, MapPoint } from '@/state/urlState';
 
 import { Globe } from '../Globe';
 import LoadingScrim from '../LoadingScrim';
@@ -15,7 +18,6 @@ import HomeControl from '../map-controls/HomeControl';
 import PopupControl from '../map-controls/PopupControl';
 import ScaleControl from '../map-controls/ScaleControl/ScaleControl';
 import ZoomControl from '../map-controls/ZoomControl';
-import { useMapInitialisation } from './hooks/useMapInitialisation';
 
 interface MapProps {
   // View parameters
@@ -67,38 +69,37 @@ export function Map({
   showFullscreenButton,
   showGraticule,
   initialShowAssetPopup,
-}: MapProps) {
+}: MapProps): React.ReactElement {
   const [isMapViewLoading, setIsMapViewLoading] = React.useState(true);
   const { ref: attributionRef, height: attributionHeight } =
     useElementSize<HTMLDivElement>(borderBoxObserver);
   const [areLayersLoading, setAreLayersLoading] = React.useState(true);
   const [initialViewpoint, setInitialViewpoint] = React.useState<Viewpoint | undefined>(undefined);
-  const { map, error, isMapLoading, handleViewReady } = useMapInitialisation({
-    initialAssetIds,
-    initialAssetTypes,
-    initialCenter,
-    initialBbox,
-    initialPoints,
-    initialPortalItemIds,
-    bboxForceRegionalExtent,
-    initialShowAssetPopup,
-    initialShowGraticule: showGraticule,
-    postLoadCb: (view) => {
-      if (!view || !view.map) {
-        return;
-      }
+  const { popupRef } = useArcPopup();
+  const { map, error, isMapLoading, handleViewReady } = useMapInitialisation(
+    (newMap) =>
+      buildMap(
+        newMap,
+        {
+          centre: initialCenter,
+          bbox: initialBbox,
+          bboxForceRegionalExtent: bboxForceRegionalExtent ?? false,
+          points: initialPoints,
+          portalItemIds: initialPortalItemIds,
+          assetIds: initialAssetIds,
+          assetTypes: initialAssetTypes,
+          assetForcePopup: initialShowAssetPopup ?? false,
+          showGraticule: showGraticule ?? false,
+        },
+        popupRef,
+      ),
+    (view) => {
       setIsMapViewLoading(false);
-      const map = view.map;
-      const layers = map.allLayers;
-      Promise.all(layers.map((Layer) => view.whenLayerView(Layer))).then((layerViews) => {
-        Promise.all(
-          layerViews.map((layerView) => reactiveUtils.whenOnce(() => !layerView.updating)),
-        ).then(() => {
-          setAreLayersLoading(false);
-        });
+      void whenLayersDrawn(view).then(() => {
+        setAreLayersLoading(false);
       });
     },
-  });
+  );
 
   if (!map || isMapLoading || error) {
     return <LoadingScrim isLoading={true} error={error?.message} />;
@@ -109,15 +110,16 @@ export function Map({
       className="map-container"
       data-testid="map-container"
       // Read by overlays such as PopupControl so they can stop above the attribution bar.
-      style={{ '--attribution-height': `${attributionHeight}px` } as React.CSSProperties}
+      style={{ '--attribution-height': `${String(attributionHeight)}px` } as React.CSSProperties}
     >
       <ArcMapView
         data-ready={(!isMapViewLoading && !areLayersLoading).toString()}
         className={mapStyles()}
         map={map}
         onarcgisViewReadyChange={(event) => {
-          handleViewReady(event.target.view).then(() => {
-            setInitialViewpoint(event.target.view.viewpoint);
+          const element = event.target;
+          void handleViewReady(element.view).then(() => {
+            setInitialViewpoint(element.view.viewpoint);
           });
         }}
         scale={initialScale}

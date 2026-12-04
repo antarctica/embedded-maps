@@ -1,9 +1,11 @@
+import type * as React from 'react';
 import { tv } from 'tailwind-variants';
 
 import { IconButton } from '@/components/Button/IconButton';
 import { Divider } from '@/components/Divider/Divider';
 import { AddIcon, SubtractIcon } from '@/components/ui/icons';
 import { useCurrentMapView, useWatchState } from '@/lib/arcgis/hooks';
+import { ignoreInterruption } from '@/lib/arcgis/ignoreInterruption';
 
 const zoomButton = tv({
   slots: {
@@ -14,7 +16,7 @@ const zoomButton = tv({
   },
 });
 
-function ZoomControl() {
+function ZoomControl(): React.ReactElement {
   const mapView = useCurrentMapView();
   const canZoomIn = useWatchState(() => mapView.canZoomIn, [mapView]);
   const canZoomOut = useWatchState(() => mapView.canZoomOut, [mapView]);
@@ -29,7 +31,7 @@ function ZoomControl() {
         aria-label="Zoom In"
         isDisabled={!canZoomIn}
         onPress={() => {
-          void mapView.zoomIn();
+          ignoreInterruption(mapView.zoomIn());
         }}
         variant="mapButton"
         size="md"
@@ -42,7 +44,7 @@ function ZoomControl() {
         aria-label="Zoom Out"
         isDisabled={!canZoomOut}
         onPress={() => {
-          void mapView.zoomOut();
+          ignoreInterruption(mapView.zoomOut());
         }}
         variant="mapButton"
         size="md"

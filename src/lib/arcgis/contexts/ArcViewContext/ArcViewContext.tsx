@@ -1,6 +1,6 @@
 import type MapView from '@arcgis/core/views/MapView';
 import type SceneView from '@arcgis/core/views/SceneView';
-import React from 'react';
+import * as React from 'react';
 
 type MountedViewsContextValue = {
   views: { [id: string]: MapView | SceneView | undefined };

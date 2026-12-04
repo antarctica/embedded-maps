@@ -20,6 +20,7 @@ export function useViews(): ViewCollection {
   return viewsSnapshot;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- callers name the view type they registered
 export function useViewById<View extends MapView | SceneView>(id: string): View | undefined {
   const views = useViews();
   return views[id] as View | undefined;

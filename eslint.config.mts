@@ -21,12 +21,7 @@ const e2eFiles = ['e2e/**/*.ts'];
 // Remove this list, and the 'typescript-legacy' block, when it is empty.
 const legacyFiles = [
   'src/components/Globe/**',
-  'src/components/Map/**',
-  'src/lib/arcgis/components/**',
-  'src/lib/arcgis/contexts/**',
-  'src/lib/arcgis/hooks/**',
   'src/lib/arcgis/typings/**',
-  'src/lib/arcgis/util/**',
   'src/lib/config/**',
   'src/lib/helpers/**',
   'src/lib/hooks/**',

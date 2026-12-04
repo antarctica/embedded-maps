@@ -6,10 +6,5 @@ export {
   useViewById,
   useViews,
 } from './useViewContext';
-export {
-  useArcState,
-  useWatchEffect,
-  useWatchState,
-  useWatchValue,
-  useWhenEffect,
-} from './useWatchEffect';
+export { useWatchEffect } from './useWatchEffect';
+export { useWatchState, useWatchValue } from './useWatchState';

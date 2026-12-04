@@ -1,15 +1,15 @@
 import type MapView from '@arcgis/core/views/MapView';
 import type SceneView from '@arcgis/core/views/SceneView';
-import { useCallback, useState } from 'react';
+import * as React from 'react';
 
 import { ArcViewContext } from './ArcViewContext';
 
 export const ArcViewProvider = ({ children }: React.PropsWithChildren) => {
-  const [views, setViews] = useState<{
+  const [views, setViews] = React.useState<{
     [id: string]: MapView | SceneView | undefined;
   }>({});
 
-  const onViewMount = useCallback((view: MapView | SceneView, id: string) => {
+  const onViewMount = React.useCallback((view: MapView | SceneView, id: string) => {
     setViews((currViews) => {
       if (id === 'current') {
         throw new Error("'current' cannot be used as map id");
@@ -18,7 +18,7 @@ export const ArcViewProvider = ({ children }: React.PropsWithChildren) => {
     });
   }, []);
 
-  const onViewUnmount = useCallback((id: string) => {
+  const onViewUnmount = React.useCallback((id: string) => {
     setViews((currViews) => {
       if (currViews[id]) {
         const nextViews = { ...currViews };

@@ -1,6 +1,10 @@
+import type EsriMap from '@arcgis/core/Map';
+import type SceneView from '@arcgis/core/views/SceneView';
 import { useMemo } from 'react';
 
-import { type MapCommand } from '@/lib/arcgis/typings/commandtypes';
+import { type MapCommand, type SceneViewExecuter } from '@/lib/arcgis/typings/commandtypes';
+import { executeMapCommands } from '@/lib/arcgis/util/executeMapCommands';
+import type { MapStepResults } from '@/map/steps';
 import { BBox, MapPoint } from '@/state/urlState';
 
 import { AddAssetLayerCommand } from '../commands/AddAssetLayerCommand';
@@ -42,4 +46,18 @@ export function useMapCommands({
     }
     return commands;
   }, [initialAssetIds, initialAssetTypes, initialBbox, initialPoints]);
+}
+
+/** Runs the globe's commands as a map build. The globe moves to map steps in Phase 4c. */
+export async function runGlobeCommands(
+  map: EsriMap,
+  commands: MapCommand[],
+): Promise<MapStepResults<SceneView>> {
+  const { viewCommands, errors } = await executeMapCommands(map, commands);
+  return {
+    viewSteps: viewCommands.map((command) => async (view: SceneView) => {
+      await (command.executeOnView as SceneViewExecuter)(view);
+    }),
+    errors,
+  };
 }

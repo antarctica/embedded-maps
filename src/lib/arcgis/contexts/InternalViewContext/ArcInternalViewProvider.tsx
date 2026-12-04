@@ -1,5 +1,6 @@
 import type MapView from '@arcgis/core/views/MapView';
 import type SceneView from '@arcgis/core/views/SceneView';
+import type * as React from 'react';
 
 import { MapInternalContext } from './ArcInternalViewContext';
 

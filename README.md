@@ -324,17 +324,21 @@ Permission to read and/or write remote state information for this project is res
 
 ## Developing
 
-Install **Node.js 24** (Active LTS) and **npm 11+** so they match [`package.json`](/package.json) `engines`. CI build jobs use [`node:24-alpine`](https://hub.docker.com/_/node); the test job uses the Playwright image in [`.gitlab-ci.yml`](/.gitlab-ci.yml), which currently ships Node 26 (also allowed by `engines`).
+Install **Node.js 24** (Active LTS) and **npm 11+** so they match [`package.json`](/package.json) `engines`; [`.nvmrc`](/.nvmrc) pins Node 24. CI build jobs use [`node:24-alpine`](https://hub.docker.com/_/node); the test job uses the Playwright image in [`.gitlab-ci.yml`](/.gitlab-ci.yml), which currently ships Node 26 (also allowed by `engines`).
 
-Committed [`.npmrc`](/.npmrc) applies to every install from this directory: `engine-strict=true`, `min-release-age=5` (reject package versions first published fewer than five days ago), and `allow-git=none` (no `git+` URL dependencies). Lifecycle scripts stay enabled so `prepare` (husky, sprite/theme codegen) can run.
+Committed [`.npmrc`](/.npmrc) applies to every install from this directory: `engine-strict=true`, `min-release-age=5` (reject package versions first published fewer than five days ago), and `allow-git=none` (no `git+` URL dependencies). Lifecycle scripts stay enabled so `prepare` (husky, theme codegen) can run.
 
 **Day-to-day** (after changing dependencies in `package.json`): run `npm install` and commit both `package.json` and `package-lock.json`.
 
 **Clean / CI-like** (before reproducing CI or when debugging install drift): `rm -rf node_modules && npm ci`, then run builds or tests as needed.
 
+The [`Makefile`](/Makefile) runs the usual tasks. Each target first runs `npm ci` and installs Playwright's Chromium when `node_modules` is missing or older than `package-lock.json`.
+
 ```shell
-npm install
-npm run dev
+make dev       # start the dev server
+make check     # lint, type-check and test
+make build     # build into dist/
+make preview   # build, then serve dist/
 ```
 
 ## Testing
@@ -342,7 +346,7 @@ npm run dev
 Tests run in Vitest browser mode, in Chromium through Playwright. [`src/test/README.md`](/src/test/README.md) explains the test tiers and helpers.
 
 ```shell
-npm test                          # unit, blank-map and live-app tests
+make test                         # unit, blank-map and live-app tests
 npm run test:watch                # re-run on change
 npm run test:visual               # whole-app screenshots, in Docker
 npm run test:visual:update        # rewrite the reference screenshots

@@ -2,3 +2,9 @@ title = "embedded-maps"
 
 [extend]
 useDefault = true
+
+[[allowlists]]
+# A public ArcGIS OAuth client ID from January 2025, no longer in the code. Matched by value,
+# because which commit a history scan blames for it differs between checkouts.
+description = "public ArcGIS OAuth appId"
+regexes = ['''^m3Tb1Ix8KOmX1Vh4$''']

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.6.0] 2026-12-07
+
 ### Changed
 
 - ArcGIS Maps SDK for JavaScript upgraded to 5.2, with the build targeting the browsers 5.2 supports

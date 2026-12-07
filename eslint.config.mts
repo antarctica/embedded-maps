@@ -14,8 +14,6 @@ import tseslint from 'typescript-eslint';
 const sourceFiles = ['**/*.{ts,tsx}'];
 const testFiles = ['**/*.test.{ts,tsx}'];
 const nodeFiles = ['vite.config.ts', 'eslint.config.mts', 'scripts/**/*.ts'];
-// Playwright suite, removed in Phase 6. It is in no tsconfig, so it is linted without types.
-const e2eFiles = ['e2e/**/*.ts'];
 
 const typeAware = {
   globals: globals.browser,
@@ -46,12 +44,6 @@ export default defineConfig([
   {
     name: 'node',
     files: nodeFiles,
-    languageOptions: { globals: globals.node },
-  },
-  {
-    name: 'e2e',
-    files: e2eFiles,
-    extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },
   },
   {

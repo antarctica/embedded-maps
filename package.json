@@ -21,9 +21,6 @@
     "test:visual": "docker compose run --rm visual",
     "test:visual:update": "docker compose run --rm visual --update",
     "test:visual:update-hars": "rm -f src/test/hars/*/*.dat src/test/hars/*/*.json && UPDATE_HARS=true docker compose run --rm visual --update",
-    "test:e2e": "cd e2e/config && docker compose run --rm test",
-    "test:e2e:update": "cd e2e/config && UPDATE_SNAPSHOTS=true UPDATE_HARS=true docker compose run --rm test",
-    "test:e2e:update-snapshots": "cd e2e/config && UPDATE_SNAPSHOTS=true docker compose run --rm test",
     "extract-theme-variables": "tsx scripts/extract-theme-variables.ts && prettier --write src/lib/helpers/tailwind-theme.gen.ts",
     "update-health-check": "tsx scripts/update-health-check.ts"
   },
@@ -50,11 +47,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
     "@babel/core": "^7.29.16",
     "@babel/plugin-syntax-decorators": "^7.29.7",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.64.1",
     "@rolldown/plugin-babel": "^0.3.2",
     "@types/babel__core": "^7.20.5",
     "@types/node": "^24.0.0",

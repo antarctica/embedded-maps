@@ -13,10 +13,13 @@ A real map is not free, so each test uses the cheapest map that has the behaviou
 | Live app  | What a URL opens: region, framing, controls  | `renderApp` (`./app`)                | ArcGIS Online and the asset service |
 
 ```sh
-npm test                                  # run once, every project
+npm test                                  # run once: browser and integration
 npm run test:watch                        # re-run on change
 npx vitest run --project browser          # skip the live tests
 npx vitest run --project integration      # only the live tests
+npm run test:visual                       # screenshots, in Docker
+npm run test:visual:update                # rewrite the reference screenshots
+npm run test:visual:update-hars           # record the HARs again, then rewrite
 ```
 
 ## Blank map
@@ -55,6 +58,16 @@ The first run after a new import can time out across many files while Vite re-op
 
 The assets move, so asset tests ask the service where they are now and check the map frames those positions. When the service has none of the types the test uses, the test is skipped.
 
+## Screenshots
+
+`App.visual.test.tsx` takes whole-page screenshots of the running embed, at 1280 × 720 as the Playwright suite did: basemap, overlays, controls and attribution together. They show that the design and the overall look are right, which no assertion can. There are five: the default embed, the bsk1 theme with every control, the Arctic with the graticule, styled points with the globe overview, and an asset with its popup open. Everything else asserts on what the map reports.
+
+Reference screenshots live in `__screenshots__/` next to the test, named for the browser and platform. They are taken in the pinned Playwright image only, so `npm test` leaves the `visual` project out and `npm run test:visual` runs it in Docker (`compose.yaml`). CI runs it in the same image. Keep the image tag in `compose.yaml` and `.gitlab-ci.yml` in step with Playwright in `package-lock.json`.
+
+Basemaps load live, so up to 200 pixels may differ, as in the Playwright suite. When Esri updates a basemap past that, review the new images and update the references. Asset positions come from a recorded HAR (`hars/`), served by Playwright's `routeFromHAR` through `routeFromHar()` from `./har`, as the Playwright suite did. The `visual` project does not start MSW, because Playwright cannot see requests a service worker answers. The asset test also fixes the clock, because the popup says how long ago the position was recorded. `npm run test:visual:update-hars` records the HARs again from the live services, as Playwright's `UPDATE_HARS=true` did, and rewrites the reference screenshots. It deletes the old response bodies first, because Playwright rewrites the HAR but leaves bodies it no longer names. Review both before committing.
+
+After an intended change, run `npm run test:visual:update` and review the new images before committing them.
+
 ## Network
 
 Every map, blank ones included, loads the SDK's workers and assets from `js.arcgis.com`. `worker.ts` passes ArcGIS requests through MSW, so a test can force a failure with `worker.use()`. Handlers reset after every test.
@@ -65,4 +78,4 @@ Every map, blank ones included, loads the SDK's workers and assets from `js.arcg
 
 ## 3D
 
-The Globe (`arcgis-scene`) renders in headless Chromium, including in the CI image (`mcr.microsoft.com/playwright`), without xvfb.
+The Globe (`arcgis-scene`) needs WebGL that the SDK accepts for 3D. On a machine with a GPU, headless Chromium has it. In the Playwright image there is no GPU: Chromium falls back to SwiftShader, which the SDK rejects as software rendering, so the globe never draws. Run under `xvfb-run` there, as `compose.yaml` and CI do, and with the `--use-gl=angle` flag in `vite.config.ts`, WebGL runs through Mesa and the globe draws.

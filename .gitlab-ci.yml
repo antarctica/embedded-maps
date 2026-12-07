@@ -55,13 +55,26 @@ secrets:
 
 test:
   stage: 🧪 test
-  # The image's browsers match the playwright version in package-lock.json.
+  # The image's browsers match the playwright version in package-lock.json. Keep it in step
+  # with compose.yaml, which runs the visual tests locally in the same image.
   image: mcr.microsoft.com/playwright:v1.64.1-noble
   variables:
     CI: 'true'
+    TZ: 'UTC'
+    LANG: 'en_US.UTF-8'
   script:
     - npm ci
-    - npm test
+    # As the Playwright suite had it: an X display lets WebGL run through Mesa, which the SDK
+    # accepts for the globe. The image includes xvfb.
+    - xvfb-run --auto-servernum npm test
+    - xvfb-run --auto-servernum npx vitest run --project visual
+  artifacts:
+    when: on_failure
+    expire_in: 1 week
+    paths:
+      # Failure screenshots, and the actual and diff images of failed visual tests.
+      - .vitest/attachments/
+      - src/**/__screenshots__/
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:

@@ -1,0 +1,30 @@
+# Runs the visual tests in the pinned Playwright image, so local reference screenshots match CI.
+#   npm run test:visual          compare
+#   npm run test:visual:update   rewrite the reference screenshots
+#   npm run test:visual:update-hars   record the HARs from live services, then rewrite the
+#                                     reference screenshots
+services:
+  visual:
+    # The image's browsers match the playwright version in package-lock.json. Keep it in step
+    # with the test job in .gitlab-ci.yml.
+    image: mcr.microsoft.com/playwright:v1.64.1-noble
+    # As the Playwright suite had it: xvfb-run gives Chromium an X display, so WebGL runs
+    # through Mesa, which the SDK accepts for 3D. The image includes xvfb.
+    init: true
+    working_dir: /app
+    volumes:
+      - .:/app
+      # Linux dependencies, kept apart from the host's node_modules.
+      - visual_node_modules:/app/node_modules
+    environment:
+      - CI=true
+      - TZ=UTC
+      - LANG=en_US.UTF-8
+      - UPDATE_HARS=${UPDATE_HARS:-false}
+    entrypoint:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && exec xvfb-run --auto-servernum npx vitest run --project visual "$@"
+      - visual
+volumes:
+  visual_node_modules:

@@ -1,66 +1,62 @@
 import type EsriMap from '@arcgis/core/Map';
+import type MapView from '@arcgis/core/views/MapView';
+import type SceneView from '@arcgis/core/views/SceneView';
 import * as React from 'react';
 
 import { useCallbackRef } from '@/lib/hooks/useCallbackRef';
+import type { MapStepResults, ViewStep } from '@/map/steps';
 
-import type { MapCommand, ViewCommand } from '../typings/commandtypes';
-import { executeMapCommands } from '../util/executeMapCommands';
-
-interface MapBuild {
+interface MapBuild<View extends MapView | SceneView> {
   key: string;
   map: EsriMap;
-  postInitCommands: ViewCommand[];
+  viewSteps: ViewStep<View>[];
   error: Error | null;
 }
 
-export interface UseMapBuildResult {
+export interface UseMapBuildResult<View extends MapView | SceneView> {
   map: EsriMap | null;
-  /** Commands still waiting for a view. */
-  postInitCommands: ViewCommand[];
+  /** Steps still waiting for a view. */
+  viewSteps: ViewStep<View>[];
   isMapLoading: boolean;
   error: Error | null;
 }
 
-const NO_COMMANDS: ViewCommand[] = [];
+const NO_STEPS: never[] = [];
 
 /**
- * Builds a map by running commands against it, once per rebuild key. Pass whatever
- * the map depends on as the key; a build already in flight for that key is never
- * started twice. The map goes to a view, which destroys it, so callers do not own it.
+ * Builds a map once per rebuild key. Pass whatever the map depends on as the key; a build
+ * already in flight for that key is never started twice. The map goes to a view, which
+ * destroys it, so callers do not own it.
  */
-export function useMapBuild(
-  commands: MapCommand[] | undefined,
+export function useMapBuild<View extends MapView | SceneView = MapView>(
+  build: (map: EsriMap) => Promise<MapStepResults<View>>,
   createMap: () => EsriMap,
-  rebuildKey: string = 'default',
-): UseMapBuildResult {
-  const [build, setBuild] = React.useState<MapBuild | null>(null);
+  rebuildKey = 'default',
+): UseMapBuildResult<View> {
+  const [current, setCurrent] = React.useState<MapBuild<View> | null>(null);
   const buildingKey = React.useRef<string | null>(null);
+  const runBuild = useCallbackRef(build);
   const create = useCallbackRef(createMap);
 
   React.useEffect(() => {
-    if (!commands || buildingKey.current === rebuildKey) return;
+    if (buildingKey.current === rebuildKey) return;
     buildingKey.current = rebuildKey;
 
     const map = create();
-    executeMapCommands(map, commands).then(({ viewCommands, errors }) => {
+    void runBuild(map).then(({ viewSteps, errors }) => {
       // Superseded by a later key
       if (buildingKey.current !== rebuildKey) return;
 
-      setBuild({
-        key: rebuildKey,
-        map,
-        postInitCommands: viewCommands,
-        error: errors[0] ?? null,
-      });
+      setCurrent({ key: rebuildKey, map, viewSteps, error: errors[0] ?? null });
     });
-  }, [commands, rebuildKey, create]);
+  }, [rebuildKey, create, runBuild]);
 
-  const current = build?.key === rebuildKey ? build : null;
+  const built = current?.key === rebuildKey ? current : null;
 
   return {
-    map: current?.map ?? null,
-    postInitCommands: current?.postInitCommands ?? NO_COMMANDS,
-    error: current?.error ?? null,
-    isMapLoading: current === null,
+    map: built?.map ?? null,
+    viewSteps: built?.viewSteps ?? NO_STEPS,
+    error: built?.error ?? null,
+    isMapLoading: built === null,
   };
 }

@@ -1,10 +1,10 @@
 import type Viewpoint from '@arcgis/core/Viewpoint';
 import * as React from 'react';
 
+import { HomeIcon } from '@/components/ui/icons';
 import { useCurrentMapView } from '@/lib/arcgis/hooks';
 
 import { IconButton } from '../../Button/IconButton';
-import SvgIcon from '../../SvgIcon';
 
 interface HomeControlProps {
   viewpoint?: Viewpoint;
@@ -19,7 +19,7 @@ function HomeControl({ viewpoint }: HomeControlProps): React.ReactElement {
     <IconButton
       variant="mapButton"
       size="md"
-      icon={<SvgIcon name="icon-home" />}
+      icon={<HomeIcon />}
       aria-label="Home"
       isDisabled={!viewpoint}
       onPress={() => {

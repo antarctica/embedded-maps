@@ -2,18 +2,15 @@ import Basemap from '@arcgis/core/Basemap';
 import Polygon from '@arcgis/core/geometry/Polygon';
 import SpatialReference from '@arcgis/core/geometry/SpatialReference';
 
-import {
-  convertBboxObjectToBBox,
-  isBBoxCompletelyInside,
-  isPointWithinBBox,
-} from '@/components/Map/utils/bboxUtils';
+import { convertBboxObjectToBBox, isBBoxCompletelyInside, isPointWithinBBox } from '@/map/bbox';
 
-export enum MapProjection {
-  ANTARCTIC = 'antarctic',
-  ARCTIC = 'arctic',
-  WORLD = 'world',
-  SOUTH_GEORGIA = 'south_georgia',
-}
+export const MapProjection = {
+  ANTARCTIC: 'antarctic',
+  ARCTIC: 'arctic',
+  WORLD: 'world',
+  SOUTH_GEORGIA: 'south_georgia',
+} as const;
+export type MapProjection = (typeof MapProjection)[keyof typeof MapProjection];
 
 export function getMapProjectionFromPosition([longitude, latitude]: [
   number,
@@ -239,17 +236,4 @@ export function isPolarProjection(wkid: number): boolean {
     wkid === ARCTIC_BASEMAP_CONFIG.spatialReference.wkid ||
     wkid === ANTARCTIC_BASEMAP_CONFIG.spatialReference.wkid
   );
-}
-
-export function getConstraintsForWkid(wkid: number) {
-  switch (wkid) {
-    case ARCTIC_BASEMAP_CONFIG.spatialReference.wkid:
-      return ARCTIC_BASEMAP_CONFIG.constraints.bbox;
-    case ANTARCTIC_BASEMAP_CONFIG.spatialReference.wkid:
-      return ANTARCTIC_BASEMAP_CONFIG.constraints.bbox;
-    case SOUTH_GEORGIA_BASEMAP_CONFIG.spatialReference.wkid:
-      return SOUTH_GEORGIA_BASEMAP_CONFIG.constraints.bbox;
-    default:
-      return WORLD_BASEMAP_CONFIG.constraints.bbox;
-  }
 }

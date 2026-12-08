@@ -1,8 +1,8 @@
 import Color from '@arcgis/core/Color';
 
-import { LabelledGraticuleLayerProperties } from './LabelledGraticuleLayerClass';
+import type { GraticuleStyle } from './LabelledGraticuleLayerClass';
 
-export const GRATICULE_LIGHT_STYLE: LabelledGraticuleLayerProperties['graticuleStyle'] = {
+export const GRATICULE_LIGHT_STYLE: GraticuleStyle = {
   line: {
     color: new Color([128, 128, 128, 0.8]),
     width: 1,
@@ -18,7 +18,7 @@ export const GRATICULE_LIGHT_STYLE: LabelledGraticuleLayerProperties['graticuleS
   },
 };
 
-export const GRATICULE_DARK_STYLE: LabelledGraticuleLayerProperties['graticuleStyle'] = {
+export const GRATICULE_DARK_STYLE: GraticuleStyle = {
   line: {
     color: new Color([128, 128, 128, 0.8]),
     width: 1,

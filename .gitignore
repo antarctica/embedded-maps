@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.vitest
 *.local
 
 # Editor directories and files
@@ -26,21 +27,3 @@ dist-ssr
 
 # Terraform
 .terraform
-
-# Playwright and E2E Testing
-/e2e/results/
-/e2e/output/
-/blob-report/
-/playwright/.cache/
-
-# Legacy test directories (to be removed)
-/.test/
-/test-results/
-/playwright-report/
-
-# Keep CI snapshots for visual regression testing
-!/e2e/snapshots/ci/
-# Keep local snapshots if needed for development
-!/e2e/snapshots/local/
-
-

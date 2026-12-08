@@ -1,7 +1,7 @@
 import '@arcgis/map-components/components/arcgis-map';
 
 import type { ArcgisMapCustomEvent } from '@arcgis/map-components';
-import React, { type JSX } from 'react';
+import * as React from 'react';
 
 import { ArcInternalViewProvider } from '../../contexts/InternalViewContext/ArcInternalViewProvider';
 import { useCreateView } from '../../hooks/useCreateView';
@@ -11,7 +11,7 @@ export const ArcMapView = ({
   onarcgisViewReadyChange,
   ref,
   ...props
-}: JSX.IntrinsicElements['arcgis-map']) => {
+}: React.JSX.IntrinsicElements['arcgis-map']) => {
   const { view, onViewReady } = useCreateView(props.id);
   const containerRef = React.useRef<HTMLArcgisMapElement>(null);
 

@@ -4,7 +4,7 @@ import { focusRing } from '@/styles/recipes/focusRing';
 
 export const buttonRecipe = tv({
   extend: focusRing,
-  base: 'border-1px inline-flex h-fit cursor-pointer items-center justify-center no-underline',
+  base: 'inline-flex h-fit cursor-pointer items-center justify-center no-underline',
   variants: {
     variant: {
       mapButton:
@@ -12,7 +12,7 @@ export const buttonRecipe = tv({
     },
     size: {
       sm: 'h-6 gap-1 rounded-sm px-1 py-0.5 text-xs theme-bsk1:rounded-none',
-      md: 'text-md h-8 gap-2 rounded-md px-1.5 py-1 theme-bsk1:rounded-none',
+      md: 'h-8 gap-2 rounded-md px-1.5 py-1 theme-bsk1:rounded-none',
       lg: 'h-10 gap-2 rounded-md px-2 py-2 text-lg theme-bsk1:rounded-none',
     },
     contained: {

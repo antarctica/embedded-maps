@@ -1,7 +1,7 @@
 import '@arcgis/map-components/components/arcgis-scene';
 
 import type { ArcgisSceneCustomEvent } from '@arcgis/map-components';
-import React, { type JSX } from 'react';
+import * as React from 'react';
 
 import { useCreateView } from '@/lib/arcgis/hooks/useCreateView';
 
@@ -11,7 +11,7 @@ export function ArcSceneView({
   children,
   onarcgisViewReadyChange,
   ...props
-}: JSX.IntrinsicElements['arcgis-scene']) {
+}: React.JSX.IntrinsicElements['arcgis-scene']) {
   const { view, onViewReady } = useCreateView(props.id);
   const containerRef = React.useRef<HTMLArcgisSceneElement>(null);
 

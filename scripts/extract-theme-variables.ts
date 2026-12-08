@@ -35,14 +35,14 @@ function extractThemeVariables(cssContent: string): ExtractedTheme {
   let match;
 
   while ((match = themeBlockRegex.exec(cssContent)) !== null) {
-    const themeContent = match[1];
+    const themeContent = match[1] ?? '';
 
     // Extract CSS custom property declarations
     const customPropertyRegex = /--([^:]+):\s*[^;]+;/g;
     let propMatch;
 
     while ((propMatch = customPropertyRegex.exec(themeContent)) !== null) {
-      const fullProperty = `--${propMatch[1]}`;
+      const fullProperty = `--${propMatch[1] ?? ''}`;
 
       // Skip any catch-all patterns (ending with *)
       if (fullProperty.endsWith('*')) {
@@ -55,12 +55,9 @@ function extractThemeVariables(cssContent: string): ExtractedTheme {
           // Extract the class name (remove prefix)
           const className = fullProperty.substring(prefix.length);
 
-          if (!extracted[themeKey]) {
-            extracted[themeKey] = [];
-          }
-
-          if (!extracted[themeKey].includes(className)) {
-            extracted[themeKey].push(className);
+          const classNames = (extracted[themeKey] ??= []);
+          if (!classNames.includes(className)) {
+            classNames.push(className);
           }
           break;
         }
@@ -69,8 +66,8 @@ function extractThemeVariables(cssContent: string): ExtractedTheme {
   }
 
   // Sort arrays for consistent output
-  Object.keys(extracted).forEach((key) => {
-    extracted[key].sort();
+  Object.values(extracted).forEach((classNames) => {
+    classNames.sort();
   });
 
   return extracted;
@@ -119,7 +116,7 @@ function main() {
     console.log(`📁 Generated file: ${outputPath}`);
     console.log('\n📊 Extracted variables:');
     Object.entries(extracted).forEach(([key, values]) => {
-      console.log(`  ${key}: ${values.length} variables`);
+      console.log(`  ${key}: ${String(values.length)} variables`);
     });
   } catch (error) {
     console.error('❌ Error extracting theme variables:', error);

@@ -1,8 +1,23 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
   title: BAS Embedded Maps Service
   description: |-
     Embeddable maps for visualising simple features on a suitable basemap.
+
+    The basemap and projection are chosen from the map extent: Antarctic, Arctic, World or South Georgia.
+
+    Values that are arrays or objects are written as JSON in the query string, for example
+    `?bbox=[-180,-90,180,-60]`. A flag parameter set without a value is `true`, for example `?ctrl-fullscreen`;
+    use `?ctrl-fullscreen=false` to turn it off. An invalid value is ignored and the default is used.
+
+    When several location parameters are set, they apply in this order:
+
+    1. `asset-id` / `asset-type` replace `bbox` and `centre`.
+    2. `bbox` replaces `points` and `centre`, and sets the scale, so `zoom` and `scale` have no effect.
+    3. `points` replace `centre`.
+    4. `centre` is used when none of the above is set. Its default is `[-180, -90]`.
+
+    `zoom` replaces `scale` when both are set.
   contact:
     email: magic@bas.ac.uk
   version: '1'
@@ -11,7 +26,9 @@ externalDocs:
   url: https://github.com/antarctica/embedded-maps
 servers:
   - url: https://embedded-maps.data.bas.ac.uk/v1
+    description: Production
   - url: https://embedded-maps-testing.data.bas.ac.uk/v1
+    description: Testing
 tags:
   - name: maps
 paths:
@@ -20,103 +37,259 @@ paths:
       tags:
         - maps
       summary: Render a map
-      description: Render a map with a choosen focus point, boundinging box, or tracked asset.
+      description: Render a map centred on a point, framing one or more bounding boxes or points, or showing tracked assets.
       operationId: mapsRender
       parameters:
-        - name: centre
-          in: query
-          description: View centre as a cordinate in the form [lon, lat]
-          required: false
-          schema:
-            type: array
-            items: {
-              type: number,
-              minimum: -180,
-              maximum: 180
-            }
-            minItems: 2
-            maxItems: 2
-            example: [-180, -90]
+        # View
         - name: zoom
           in: query
-          description: View zoom level as a number between 0 and 23. Overrides scale if set.
+          description: Initial zoom level. Replaces `scale` if both are set.
           required: false
-          schema: {
-            type: integer,
-            minimum: 0,
-            maximum: 23,
-            example: 6
-          }
+          schema:
+            type: number
+            minimum: 0
+          example: 6
         - name: scale
           in: query
-          description: View scale as a dominator in metres. Overriden by zoom if set.
+          description: Initial map scale, as the denominator of the scale ratio (500000 means 1:500,000). Ignored if `zoom` is set.
           required: false
-          schema: {
-            type: integer,
-            minimum: 0,
-            example: 500000
-          }
+          schema:
+            type: number
+            exclusiveMinimum: 0
+          example: 500000
+
+        # Location
+        - name: centre
+          in: query
+          description: View centre as a `[longitude, latitude]` coordinate.
+          required: false
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coordinate'
+              example: [-180, -90]
         - name: bbox
           in: query
-          description: Bounding box in the form [minX, minY, maxX, maxY] based [OGC bbox parameter](https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameter_bbox).
+          description: |-
+            One bounding box `[minX, minY, maxX, maxY]` or an array of them, following the
+            [OGC bbox parameter](https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameter_bbox).
+            A box that crosses the antimeridian has a larger `minX` than `maxX`.
           required: false
-          schema:
-            type: array
-            items: {
-              type: number,
-              minimum: -180,
-              maximum: 180
-            }
-            minItems: 4
-            maxItems: 4
-            example: [10.0,74.0,35.0,81.0]
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/BBox'
+                  - type: array
+                    items:
+                      $ref: '#/components/schemas/BBox'
+                    minItems: 1
+              examples:
+                single:
+                  value: [10.0, 74.0, 35.0, 81.0]
+                multiple:
+                  value: [[-180.0, -90.0, 180.0, -60.0], [-68.3359, -67.5894, -68.0677, -67.4869]]
+                antimeridian:
+                  value: [170.0, -70.0, -170.0, -60.0]
         - name: bbox-force-regional-extent
           in: query
-          description: Use with the `bbox` parameter to ensure it is shown at he full basemap extent.
+          description: With `bbox`, show the full extent of the basemap rather than fitting to the bounding box.
           required: false
+          allowEmptyValue: true
           schema:
             type: boolean
+            default: false
+        - name: points
+          in: query
+          description: |-
+            One point or an array of points. A point is a `[longitude, latitude]` coordinate or a styled point object.
+            The two forms can be mixed in one array.
+          required: false
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/MapPoint'
+                  - type: array
+                    items:
+                      $ref: '#/components/schemas/MapPoint'
+                    minItems: 1
+              examples:
+                coordinates:
+                  value: [[-68.3359, -67.5894]]
+                mixed:
+                  value: [[-68.3359, -67.5894], { longitude: 106.8, latitude: -75.1, color: green, size: 15 }]
+
+        # Data layers
+        - name: layers
+          in: query
+          description: |-
+            One ArcGIS portal item ID, or a JSON array of IDs, for FeatureLayers added to the map.
+          required: false
+          schema:
+            oneOf:
+              - type: string
+              - type: array
+                items:
+                  type: string
+          examples:
+            single:
+              value: 77e95a444681402f94011ad8756c13ac
+            multiple:
+              value: '["77e95a444681402f94011ad8756c13ac","02a8c6a1e4c94f4a8d2b1c3e5f6a7b8c"]'
+
+        # Controls and appearance
         - name: ctrl-zoom
           in: query
-          description: Show zoom in/out control
+          description: Show the zoom in / out control.
           required: false
+          allowEmptyValue: true
           schema:
             type: boolean
+            default: true
         - name: ctrl-reset
           in: query
-          description: Show reset (home) control
+          description: Show the reset (home) control.
           required: false
+          allowEmptyValue: true
           schema:
             type: boolean
+            default: true
         - name: ctrl-fullscreen
           in: query
-          description: Show fullscreen view control
+          description: Show the fullscreen control.
           required: false
+          allowEmptyValue: true
           schema:
             type: boolean
-        - name: globe-overview
+            default: false
+        - name: ctrl-graticule
           in: query
-          description: Show 3D locator scene
+          description: Show graticule (latitude and longitude) grid lines.
           required: false
+          allowEmptyValue: true
           schema:
             type: boolean
-        - name: asset-id
+            default: false
+        - name: theme
           in: query
-          description: ID of an asset from the [Assets Tracking Service](https://github.com/antarctica/assets-tracking-service) to visualise.
+          description: BAS Style Kit theme for the map controls. `bsk1` is the legacy theme.
           required: false
           schema:
             type: string
-        - name: show-asset-popup
+            enum: [bsk1, bsk2]
+            default: bsk2
+        - name: globe-overview
           in: query
-          description: Open popup for the `asset-id` parameter by default 
+          description: Show a 3D locator globe.
           required: false
+          allowEmptyValue: true
           schema:
             type: boolean
+            default: false
+
+        # Assets Tracking Service
+        - name: asset-id
+          in: query
+          description: |-
+            One ID, or a JSON array of IDs, of assets from the
+            [Assets Tracking Service](https://github.com/antarctica/assets-tracking-service) to show at their
+            latest position. Combined with `asset-type`, assets matching either are shown.
+          required: false
+          schema:
+            oneOf:
+              - type: string
+              - type: array
+                items:
+                  type: string
+          examples:
+            single:
+              value: 01JDRYA29AR6PFGXVCZ40V8C74
+            multiple:
+              value: '["01JDRYA29AR6PFGXVCZ40V8C74","01JDRYA33CJZ8FQGAJBTFJS4P7"]'
+        - name: asset-type
+          in: query
+          description: |-
+            One asset type code, or a JSON array of codes, from the Assets Tracking Service, for example `98`
+            (snowmobile) or `62` (aeroplane). Combined with `asset-id`, assets matching either are shown.
+          required: false
+          schema:
+            oneOf:
+              - type: integer
+              - type: array
+                items:
+                  type: integer
+          examples:
+            single:
+              value: 98
+            multiple:
+              value: '[98,62]'
+        - name: asset-force-popup
+          in: query
+          description: Open the popup for the assets when the map loads.
+          required: false
+          allowEmptyValue: true
+          schema:
+            type: boolean
+            default: false
       responses:
         '200':
-          description: successful operation
+          description: An HTML page with the map.
           content:
             text/html:
-              schema: {
+              schema:
                 type: string
-              }
+components:
+  schemas:
+    Coordinate:
+      description: A `[longitude, latitude]` coordinate in WGS 84.
+      type: array
+      prefixItems:
+        - type: number
+          minimum: -180
+          maximum: 180
+        - type: number
+          minimum: -90
+          maximum: 90
+      minItems: 2
+      maxItems: 2
+    BBox:
+      description: A bounding box `[minX, minY, maxX, maxY]` in WGS 84 longitude and latitude.
+      type: array
+      prefixItems:
+        - type: number
+          minimum: -180
+          maximum: 180
+        - type: number
+          minimum: -90
+          maximum: 90
+        - type: number
+          minimum: -180
+          maximum: 180
+        - type: number
+          minimum: -90
+          maximum: 90
+      minItems: 4
+      maxItems: 4
+    MapPoint:
+      oneOf:
+        - $ref: '#/components/schemas/Coordinate'
+        - $ref: '#/components/schemas/StyledMapPoint'
+    StyledMapPoint:
+      type: object
+      required: [longitude, latitude]
+      properties:
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        color:
+          description: Any CSS colour value.
+          type: string
+        size:
+          description: Marker size in points.
+          type: number

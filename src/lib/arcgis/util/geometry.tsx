@@ -57,7 +57,7 @@ function extractLonLat(point: Point): LonLat | null {
   }
 
   // Project to WGS84 to get longitude and latitude
-  const WGS84Point = projectOperator.execute(point, SpatialReference.WGS84);
+  const WGS84Point = projectOperator.projectExecute(point, SpatialReference.WGS84);
 
   if (!isValidProjectedPoint(WGS84Point)) {
     return null;
@@ -78,7 +78,7 @@ export function projectToSpatialReference(
   lonLat: LonLat,
   targetSpatialReference: SpatialReference,
 ): Point | null {
-  const projectedPoint = projectOperator.execute(
+  const projectedPoint = projectOperator.projectExecute(
     new Point({
       longitude: lonLat.longitude,
       latitude: lonLat.latitude,

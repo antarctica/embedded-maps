@@ -297,30 +297,10 @@ This service uses basemaps as determined by [MAGIC/esri#86 🛡️](https://gitl
 
 ### Terraform
 
-[Terraform](https://terraform.io) resources are defined in [`provisioning/terraform/`](/provisioning/terraform/).
-
-Access to the [BAS AWS account 🛡️](https://gitlab.data.bas.ac.uk/WSF/bas-aws) is required to provision these resources.
-Docker and Docker Compose are recommended but not required for running Terraform.
-
-```shell
-$ cd provisioning/terraform
-$ docker compose run terraform
-
-$ terraform init
-$ terraform ...
-```
-
-#### Terraform remote state
-
-State information for this project is stored remotely as part of the
-[BAS Terraform Remote State 🛡️](https://gitlab.data.bas.ac.uk/WSF/terraform-remote-state) project.
-
-Changes to remote state will be automatically saved to the remote backend, there is no need to push or pull changes.
-
-##### Remote state authentication
-
-Permission to read and/or write remote state information for this project is restricted. See the
-[BAS Terraform Remote State 🛡️](https://gitlab.data.bas.ac.uk/WSF/terraform-remote-state) project for more information.
+Infrastructure as Code using [Terraform](https://www.terraform.io) is used to manage infrastructure for this project
+where possible/pragmatic in the
+[MAGIC Terraform 🛡️](https://gitlab.data.bas.ac.uk/MAGIC/infrastructure/terraform/-/tree/main/projects/embedded-maps) 
+project.
 
 ## Developing
 

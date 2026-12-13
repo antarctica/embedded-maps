@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Changed
+
+- Terraform IaC configuration moved to MAGIC Terraform project
+
 ## [0.6.0] 2026-12-07
 
 ### Changed

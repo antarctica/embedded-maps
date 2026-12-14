@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Changed
 
 - Terraform IaC configuration moved to MAGIC Terraform project
+- Deployment buckets changed to UKRI MAGIC production account
 
 ## [0.6.0] 2026-12-07
 

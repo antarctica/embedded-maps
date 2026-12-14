@@ -16,8 +16,8 @@ variables:
   #   - AWS_SECRET_ACCESS_KEY: "[Sensitive]"
 
   # Publishing
-  S3_BUCKET_STAGE: embedded-maps-testing.data.bas.ac.uk
-  S3_BUCKET_PROD: embedded-maps.data.bas.ac.uk
+  S3_BUCKET_STAGE: embedded-maps-testing.data.bas.ac.uk-258231022055-eu-west-2-an
+  S3_BUCKET_PROD: embedded-maps.data.bas.ac.uk-258231022055-eu-west-2-an
   DEPLOY_SRC: dist
   CONFIGURATOR_SRC: configurator
 

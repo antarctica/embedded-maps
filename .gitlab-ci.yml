@@ -4,37 +4,17 @@ include:
 
 stages:
   - 🧪 test
-  - 🏗️ build-stage
   - 🏗️ build
   - 🚚 publish
   - 📣 release
 
 variables:
-  # Secrets (set in GitLab CI/CD settings)
-  # - AWS IAM id/secret key for 'bas-gitlab-ci-bas-embedded-maps' user
-  #   - AWS_ACCESS_KEY_ID: "[Sensitive]"
-  #   - AWS_SECRET_ACCESS_KEY: "[Sensitive]"
-
   # Publishing
-  S3_BUCKET_STAGE: embedded-maps-testing.data.bas.ac.uk-258231022055-eu-west-2-an
-  S3_BUCKET_PROD: embedded-maps.data.bas.ac.uk-258231022055-eu-west-2-an
   DEPLOY_SRC: dist
   CONFIGURATOR_SRC: configurator
-
   BASE_PATH: '/v1'
 
-  # Environment test URLs
-  ENV_STAGE_HREF: https://embedded-maps-testing.data.bas.ac.uk$BASE_PATH/?bbox=[-180,-90,180,-60]
-  ENV_PROD_HREF: https://embedded-maps.data.bas.ac.uk$BASE_PATH/?bbox=[-180,-90,180,-60]
-
-image:
-  name: governmentpaas/awscli:latest
-  entrypoint: ['']
-
-# Cache node_modules for faster builds
-cache:
-  paths:
-    - node_modules/
+image: node:24-alpine
 
 # Jobs
 
@@ -74,6 +54,9 @@ test:
       # Failure screenshots, and the actual and diff images of failed visual tests.
       - .vitest/attachments/
       - src/**/__screenshots__/
+  cache:
+    paths:
+      - node_modules/
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
@@ -82,22 +65,8 @@ test:
         - package-lock.json
         - vite.config.ts
 
-build-prod:
-  stage: 🏗️ build
-  image: node:24-alpine
-  script:
-    - npm ci
-    - npm run lint
-    - npm run build
-  artifacts:
-    paths:
-      - $DEPLOY_SRC/
-  rules:
-    - if: $CI_COMMIT_TAG
-
 build-stage:
-  stage: 🏗️ build-stage
-  image: node:24-alpine
+  stage: 🏗️ build
   script:
     - npm ci
     - npm run lint
@@ -105,45 +74,104 @@ build-stage:
   artifacts:
     paths:
       - $DEPLOY_SRC/
+  cache:
+    paths:
+      - node_modules/
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $CI_COMMIT_TAG == null'
+
+build-prod:
+  stage: 🏗️ build
+  script:
+    - npm ci
+    - npm run lint
+    - npm run build
+  artifacts:
+    paths:
+      - $DEPLOY_SRC/
+  cache:
+    paths:
+      - node_modules/
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v/'
 
 publish-stage:
   stage: 🚚 publish
   needs: ['build-stage']
+  image:
+    name: amazon/aws-cli:2.44.5
+    entrypoint: [""]
+  id_tokens:
+    OIDC_TOKEN:
+      aud: sts.amazonaws.com
+  variables:
+    AWS_ROLE_ARN: "arn:aws:iam::258231022055:role/ci-embedded-maps-testing"
+    AWS_WEB_IDENTITY_TOKEN_FILE: "/tmp/web_identity_token"
+    S3_BUCKET: "s3://embedded-maps-testing.data.bas.ac.uk-258231022055-eu-west-2-an"
+  before_script:
+    - echo "${OIDC_TOKEN}" > $AWS_WEB_IDENTITY_TOKEN_FILE
+    - test -f "${DEPLOY_SRC}/robots.txt" || { echo "Missing ${DEPLOY_SRC}/robots.txt" >&2; exit 1; }
+    - test -d "${CONFIGURATOR_SRC}" || { echo "Missing ${CONFIGURATOR_SRC}/" >&2; exit 1; }
   script:
-    - aws s3 sync $DEPLOY_SRC/ s3://$S3_BUCKET_STAGE$BASE_PATH/
-    - aws s3 cp s3://$S3_BUCKET_STAGE$BASE_PATH/robots.txt s3://$S3_BUCKET_STAGE/robots.txt
-    - aws s3 sync $CONFIGURATOR_SRC/ s3://$S3_BUCKET_STAGE$BASE_PATH/configurator/
+    - aws sts get-caller-identity
+    - aws s3 sync "${DEPLOY_SRC}/" "${S3_BUCKET}${BASE_PATH}/"
+    - aws s3 cp "${DEPLOY_SRC}/robots.txt" "${S3_BUCKET}/robots.txt"
+    - aws s3 sync "${CONFIGURATOR_SRC}/" "${S3_BUCKET}${BASE_PATH}/configurator/"
   environment:
     name: staging
-    url: $ENV_STAGE_HREF
+    url: https://embedded-maps-testing.data.bas.ac.uk$BASE_PATH/?bbox=[-180,-90,180,-60]
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $CI_COMMIT_TAG == null'
 
 publish-prod:
   stage: 🚚 publish
   needs: ['build-prod']
+  image:
+    name: amazon/aws-cli:2.44.5
+    entrypoint: [""]
+  id_tokens:
+    OIDC_TOKEN:
+      aud: sts.amazonaws.com
+  variables:
+    AWS_ROLE_ARN: "arn:aws:iam::258231022055:role/ci-embedded-maps-production"
+    AWS_WEB_IDENTITY_TOKEN_FILE: "/tmp/web_identity_token"
+    S3_BUCKET: "s3://embedded-maps.data.bas.ac.uk-258231022055-eu-west-2-an"
+    CF_DISTRIBUTION_ID: "EN8BZGU85NGJ7"
+  before_script:
+    - echo "${OIDC_TOKEN}" > $AWS_WEB_IDENTITY_TOKEN_FILE
+    - test -f "${DEPLOY_SRC}/robots.txt" || { echo "Missing ${DEPLOY_SRC}/robots.txt" >&2; exit 1; }
+    - test -d "${CONFIGURATOR_SRC}" || { echo "Missing ${CONFIGURATOR_SRC}/" >&2; exit 1; }
   script:
-    - aws s3 sync $DEPLOY_SRC/ s3://$S3_BUCKET_PROD$BASE_PATH/
-    - aws s3 cp s3://$S3_BUCKET_PROD$BASE_PATH/robots.txt s3://$S3_BUCKET_PROD/robots.txt
-    - aws s3 sync $CONFIGURATOR_SRC/ s3://$S3_BUCKET_PROD$BASE_PATH/configurator/
+    - aws sts get-caller-identity
+    - aws s3 sync "${DEPLOY_SRC}/" "${S3_BUCKET}${BASE_PATH}/"
+    - aws s3 cp "${DEPLOY_SRC}/robots.txt" "${S3_BUCKET}/robots.txt"
+    - aws s3 sync "${CONFIGURATOR_SRC}/" "${S3_BUCKET}${BASE_PATH}/configurator/"
+    # Create CloudFront cache invalidation and wait for it to complete
+    - >
+      INVALIDATION_ID=$(aws cloudfront create-invalidation
+      --distribution-id "${CF_DISTRIBUTION_ID}" --paths '/*'
+      --query 'Invalidation.Id' --output text)
+    - >
+      aws cloudfront wait invalidation-completed
+      --distribution-id "${CF_DISTRIBUTION_ID}" --id "${INVALIDATION_ID}"
   environment:
     name: production
-    url: $ENV_PROD_HREF
+    url: https://embedded-maps.data.bas.ac.uk$BASE_PATH/?bbox=[-180,-90,180,-60]
   rules:
-    - if: $CI_COMMIT_TAG
+    - if: '$CI_COMMIT_TAG =~ /^v/'
 
 release:
   stage: 📣 release
-  needs: []
+  needs:
+    - job: publish-prod
+      artifacts: false
   image: registry.gitlab.com/gitlab-org/release-cli:latest
   before_script:
     - apk add --no-cache curl jq
 
     - export TAG_NO_PREFIX=$(echo $CI_COMMIT_TAG | cut -c 2-)
     # for a string v0.8.13, replace last digit to always be 0
-    - export TAG_NO_PATCH=$(echo $CI_COMMIT_TAG | sed 's/[0-9]$/0/')
+    - export TAG_NO_PATCH=$(echo $CI_COMMIT_TAG | sed 's/\.[0-9][0-9]*$/.0/')
 
     - 'curl -s -H "Authorization: Bearer $PROJECT_ACCESS_TOKEN" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/milestones?title=$CI_COMMIT_TAG" > milestone_exact.json'
     - 'curl -s -H "Authorization: Bearer $PROJECT_ACCESS_TOKEN" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/milestones?title=$TAG_NO_PATCH" > milestone-minor.json'
@@ -179,4 +207,4 @@ release:
           url: '$CI_PROJECT_URL/-/blob/$CI_COMMIT_TAG/README.md'
           link_type: runbook
   rules:
-    - if: $CI_COMMIT_TAG
+    - if: '$CI_COMMIT_TAG =~ /^v/'

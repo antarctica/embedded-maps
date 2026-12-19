@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+
+- CloudFront distribution cache invalidation in production deployment pipeline
+
+### Changed
+
+- Deployment pipeline changed to use IAM roles for S3 publishing
+
+
 ## [0.6.0] 2026-12-15
 
 ### Changed
